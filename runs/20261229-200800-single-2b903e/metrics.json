@@ -1,0 +1,27 @@
+{
+  "n_drones": 1,
+  "sim_time": 242.85,
+  "final_coverage": 0.9875,
+  "t_cov50": 65.05,
+  "t_cov90": 198.0,
+  "t_cov95": 218.0,
+  "victims_total": 8,
+  "victims_found": 8,
+  "victim_times": {
+    "0": 66.5,
+    "1": 137.0,
+    "2": 182.6,
+    "3": 48.1,
+    "4": 196.4,
+    "5": 171.4,
+    "6": 141.3,
+    "7": 188.0
+  },
+  "t_all_victims": 196.4,
+  "collisions": 0,
+  "distance_m": 191.06,
+  "all_landed": true,
+  "n_plans": 142,
+  "wall_time_s": 5.38,
+  "plan_time_s": 1.51
+}
