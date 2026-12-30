@@ -32,6 +32,10 @@ Interactive results: open [docs/dashboard.html](docs/dashboard.html) in a browse
   pack, **0 of 4 drones are lost**; flying until empty loses all 4 with 2 to 3 minute packs.
 - **People vs warm debris:** requiring a person-shaped heat score cuts false victim reports from
   **3.9 to 0.75 per mission** at the same 92% recall.
+- **Scale:** on a building twice the size, going from 2 to 8 drones cuts time to 90% coverage from
+  263 s to 134 s; 10 drones add almost nothing (132 s) while radio traffic keeps climbing.
+- **Bandwidth:** publishing a map block only when a cell really changed (not on every touch) cuts
+  radio traffic by **37%** with identical coverage, and the convergence property tests still pass.
 
 Full tables: [docs/results.md](docs/results.md). How it works: [docs/DESIGN.md](docs/DESIGN.md). Plots: [team size](docs/team_size.png), [radio](docs/comms.png).
 
@@ -53,7 +57,7 @@ the better tool. A 4-drone, 10-minute mission runs in under a minute of wall tim
 | Map | Log-odds occupancy grid (0.2 m cells) plus a "swept by the thermal camera" layer. |
 | Planner | Frontier exploration: Dijkstra over a costmap that prefers mid-corridor paths, frontier clusters scored by unswept area x exp(-0.12 x path cost), goal hysteresis, failure blacklisting. Team goals by goal claims or a greedy sequential auction. |
 | Control | Pure-pursuit path following with a braking layer from the latest scan; lower id has right of way between drones. |
-| Map sharing | Each drone writes only its own layer; layers are cut into 2 m blocks with owner-issued version numbers and synced by anti-entropy gossip, so data can arrive late, twice or relayed and still merge correctly (a CRDT-style design). |
+| Map sharing | Each drone writes only its own layer; layers are cut into 2 m blocks with owner-issued version numbers and synced by anti-entropy gossip, so data can arrive late, twice or relayed and still merge correctly (a CRDT-style design). A block is republished only when a cell moved more than 0.5 in log-odds. |
 | Radio | Log-distance path loss plus a fixed loss per wall crossed, packet drops near the edge of the link budget, a base station at the entry, multi-hop relaying through teammates. |
 | Failures | Drones can die at any time; teammates notice through missing heartbeats, the dead drone's goals expire, and its unexplored area is picked up again. |
 | Localization | Odometry with a wandering velocity bias; correlative scan matching against the fused team map. |
@@ -69,7 +73,8 @@ the better tool. A 4-drone, 10-minute mission runs in under a minute of wall tim
 4. **Position drift (done):** odometry drift and scan matching, alone and with the lossy radio.
 5. **Benchmarks and write-up (done):** every result above comes from `scripts/*_sweep.sh` and `scripts/report.py`.
 6. **Extensions (done):** auction task allocation, battery limits, victim reports without ids, relay drones,
-   tests on every push (GitHub Actions), interactive dashboard.
+   tests on every push (GitHub Actions), interactive dashboard, convergence property tests,
+   scaling to 10 drones on a bigger building, and a bandwidth cut for map sync.
 
 ## Findings worth talking about
 
@@ -104,6 +109,7 @@ python scripts/demo.py --seed 3 --drones 6 --relays 2 --comms radio --battery 24
 python scripts/batch.py --seeds 0-7 --drones 4 --comms radio --report   # 8 missions in parallel
 sh scripts/m2_sweep.sh; sh scripts/m3_sweep.sh; sh scripts/m4_sweep.sh # all benchmarks
 sh scripts/alloc_sweep.sh; sh scripts/m6_sweep.sh                       # allocation and extensions
+sh scripts/scale_sweep.sh; sh scripts/bw_sweep.sh                        # scaling and bandwidth
 python scripts/report.py                      # docs/results.md and plots
 python scripts/dashboard.py                   # docs/dashboard.html
 ```

@@ -148,6 +148,35 @@ def main():
                 g = lambda k: r["summary"][k]["mean"]
                 lines.append(f"| {lab} | {fmt(g('base_reports_recall'), True)} | {fmt(g('base_reports_precision'), True)} | {g('base_false_reports'):.2f} |")
         lines.append("")
+    sc = [(n, R.get(f"scale-d{n}-perfect")) for n in (2, 4, 6, 8, 10)]
+    if any(r for _, r in sc):
+        lines += ["## Scaling (60 m x 45 m building, 14 victims, greedy auction, perfect radio, 8 worlds)", "",
+                  "| Drones | 90% coverage | Victims found | Radio traffic | Traffic per drone | Wall time per mission |",
+                  "|---|---|---|---|---|---|"]
+        for n, r in sc:
+            if r:
+                g = lambda k: r["summary"][k]["mean"]
+                mb = g("radio_kB") / 1024
+                lines.append(f"| {n} | {g('t_cov90'):.0f} s | {fmt(r['summary']['victim_recall'], True)} | {mb:.0f} MB | "
+                             f"{mb / n:.1f} MB | {g('wall_time_s'):.0f} s |")
+        ch = R.get("scale-d8-perfect-changed")
+        if ch:
+            g = lambda k: ch["summary"][k]["mean"]
+            lines += ["", f"With the publish threshold, 8 drones on this building send {g('radio_kB') / 1024:.0f} MB "
+                          f"(90% coverage in {g('t_cov90'):.0f} s)."]
+        lines.append("")
+    bw = [(n, R.get(f"bw-d{n}-touch"), R.get(f"bw-d{n}-changed")) for n in (2, 4, 6)]
+    if any(a or b for _, a, b in bw):
+        lines += ["## Radio traffic: publish on every touch vs only real changes (40 m x 30 m, auction, 8 worlds)", "",
+                  "| Drones | Traffic, every touch | Traffic, changed > 0.5 | Saved | 90% coverage (touch / changed) |",
+                  "|---|---|---|---|---|"]
+        for n, a, b in bw:
+            if a and b:
+                ga = lambda k: a["summary"][k]["mean"]
+                gb = lambda k: b["summary"][k]["mean"]
+                lines.append(f"| {n} | {ga('radio_kB') / 1024:.1f} MB | {gb('radio_kB') / 1024:.1f} MB | "
+                             f"{100 * (1 - gb('radio_kB') / ga('radio_kB')):.0f}% | {ga('t_cov90'):.0f} s / {gb('t_cov90'):.0f} s |")
+        lines.append("")
     if any(k.startswith("alloc-") for k in R):
         lines += ["## Task allocation (24 worlds, perfect radio): time to 90% coverage, mean +- standard error", "",
                   ALLOC_HEAD]

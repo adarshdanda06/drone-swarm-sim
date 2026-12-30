@@ -104,6 +104,26 @@ With the rule, a drone turns back while the trip home still fits in its pack, ge
 | 3 views, no score check | 92.2% | 65.6% | 3.88 |
 | 3 views + person score above 0.55 (default) | 92.2% | 91.3% | 0.75 |
 
+## Scaling (60 m x 45 m building, 14 victims, greedy auction, perfect radio, 8 worlds)
+
+| Drones | 90% coverage | Victims found | Radio traffic | Traffic per drone | Wall time per mission |
+|---|---|---|---|---|---|
+| 2 | 263 s | 96.4% | 15 MB | 7.7 MB | 61 s |
+| 4 | 175 s | 97.3% | 48 MB | 12.1 MB | 102 s |
+| 6 | 148 s | 99.1% | 104 MB | 17.4 MB | 150 s |
+| 8 | 134 s | 97.3% | 181 MB | 22.6 MB | 207 s |
+| 10 | 132 s | 98.2% | 297 MB | 29.7 MB | 277 s |
+
+With the publish threshold, 8 drones on this building send 116 MB (90% coverage in 134 s).
+
+## Radio traffic: publish on every touch vs only real changes (40 m x 30 m, auction, 8 worlds)
+
+| Drones | Traffic, every touch | Traffic, changed > 0.5 | Saved | 90% coverage (touch / changed) |
+|---|---|---|---|---|
+| 2 | 9.0 MB | 5.6 MB | 38% | 150 s / 150 s |
+| 4 | 27.0 MB | 17.1 MB | 37% | 106 s / 106 s |
+| 6 | 60.3 MB | 38.4 MB | 36% | 97 s / 97 s |
+
 ## Task allocation (24 worlds, perfect radio): time to 90% coverage, mean +- standard error
 
 | Team | Shared maps only | + goal claims | + greedy auction |

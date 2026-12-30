@@ -50,6 +50,7 @@ class DroneConfig:
     battery: BatteryConfig = field(default_factory=BatteryConfig)
     tracks: TrackConfig = field(default_factory=TrackConfig)
     relay: RelayConfig = field(default_factory=RelayConfig)
+    sync_tol: float = 0.5         # publish a map block only when a cell moved this much (None: every touch)
     sense_period: float = 0.1     # 10 Hz lidar + thermal
     search_aware: bool = True     # frontiers = not yet swept by the thermal camera (vs. lidar only)
     coordinate: bool = True       # coordinate frontier choice with teammates heard on the radio
@@ -86,7 +87,7 @@ class Drone:
         self.map = OccupancyMap(shape, res)
         self.dead = np.zeros(shape, dtype=bool)  # visited frontiers we could not see past
         from .teammap import TeamMap
-        self.team = TeamMap(did, n_layers, self.map)   # our layer + copies of teammates' layers
+        self.team = TeamMap(did, n_layers, self.map, tol=cfg.sync_tol)   # our layer + teammates' copies
         self.searched = self.team.swept[did]          # our own thermal sweep (shared via team)
         self.peers = {}                               # id -> latest status heard over the radio
         self.base_link_t = -np.inf                    # last time we had a path to the base (any hops)

@@ -9,10 +9,10 @@ from swarmsim.mapping import OccupancyMap
 from swarmsim.teammap import TeamMap, sync_pair
 
 
-def run_scenario(seed, n=4, steps=300, shape=(30, 40)):
+def run_scenario(seed, n=4, steps=300, shape=(30, 40), tol=None):
     rng = np.random.default_rng(seed)
     maps = [OccupancyMap(shape, 0.2) for _ in range(n)]
-    T = [TeamMap(i, n, maps[i]) for i in range(n)]
+    T = [TeamMap(i, n, maps[i], tol=tol) for i in range(n)]
     inflight = []                                  # (receiver, packet) messages on the "air"
     for _ in range(steps):
         ev = rng.random()
@@ -50,16 +50,33 @@ def run_scenario(seed, n=4, steps=300, shape=(30, 40)):
 
 def test_all_nodes_converge_to_every_owners_latest_layer():
     for seed in range(25):
-        maps, T = run_scenario(seed)
+        maps, T = run_scenario(seed, tol=None if seed % 2 else 0.5)
+        if seed % 2:                               # publishing on every touch: published == live
+            for o in range(len(T)):
+                assert np.array_equal(T[o].pub, maps[o].lo)
         for node in T:
             for owner in range(len(T)):
-                assert np.array_equal(node.lo[owner], maps[owner].lo), (seed, node.me, owner)
-                assert np.array_equal(node.swept[owner], T[owner].swept[owner]), (seed, node.me, owner)
+                if owner == node.me:
+                    continue
+                # everyone ends with exactly what the owner last published
+                assert np.array_equal(node.lo[owner], T[owner].pub), (seed, node.me, owner)
+                assert np.array_equal(node.swept[owner], T[owner].pub_swept), (seed, node.me, owner)
             assert np.array_equal(node.version, T[0].version)
 
 
 def test_fused_maps_identical_after_convergence():
-    maps, T = run_scenario(7, n=5)
+    maps, T = run_scenario(7, n=5)                 # tol None: everyone ends with the same live data
     f0 = T[0].fused().lo
     for node in T[1:]:
         assert np.array_equal(node.fused().lo, f0)
+
+
+def test_publish_threshold_skips_tiny_changes():
+    m = OccupancyMap((20, 20), 0.2)
+    t = TeamMap(0, 2, m, tol=0.5)
+    m.lo[3, 3] = 0.3
+    t.mark_own([3 * 20 + 3])
+    assert t.version[0].max() == 0                 # below threshold: not published
+    m.lo[3, 3] = 0.9
+    t.mark_own([3 * 20 + 3])
+    assert t.version[0, 0, 0] > 0 and t.pub[3, 3] == np.float32(0.9)

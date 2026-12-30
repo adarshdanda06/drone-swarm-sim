@@ -62,6 +62,17 @@ fusion, since each drone's observations are independent evidence.
 **Cost:** first contact swaps full version tables; later contacts only send entries that changed.
 A block is never sent twice to the same node, even when it already arrived through someone else.
 
+**Publishing less:** at first every scan bumped the version of every block it touched, even when
+the cells were already saturated and nothing changed. Now the owner keeps the snapshot it last
+published and bumps a block only when some cell moved more than 0.5 in log-odds or was newly swept,
+and teammates always receive that snapshot (never the live layer), so every node still converges
+to exactly the same data. That cut radio traffic by 37% with identical coverage.
+
+**Scaling:** every drone needs every other drone's updates, so total traffic grows faster than
+the team (15 MB for 2 drones to 297 MB for 10 on the large building). Past about 8 drones the
+team stops getting faster while traffic keeps growing, which is the point where a real system
+would move to sending fused summaries or limiting who syncs with whom.
+
 ## 4. Who goes where
 
 Each frontier cluster $c$ gets a utility for drone $r$:

@@ -20,7 +20,9 @@ from .mapping import OccupancyMap
 class TeamMap:
     BLOCK = 10
 
-    def __init__(self, me, n, own: OccupancyMap, shape=None, res=None):
+    def __init__(self, me, n, own: OccupancyMap, shape=None, res=None, tol=None):
+        """tol: publish a block only when some cell moved more than `tol` in log-odds (or newly
+        got swept) since the version teammates last got. None publishes on every touch."""
         H, W = own.shape if own is not None else shape
         self.me, self.n = me, n
         self.res = own.res if own is not None else res
@@ -36,6 +38,10 @@ class TeamMap:
         self.version = np.zeros((n, self.bh, self.bw), dtype=np.int64)
         self.clock = 0
         self._fused = None
+        self.tol = tol
+        # the snapshot of our own layer that teammates are given (only changes when we publish)
+        self.pub = self.lo[me].copy()
+        self.pub_swept = self.swept[me].copy()
 
     # --- local updates ---------------------------------------------------
     def mark_own(self, flat_idx):
@@ -43,10 +49,21 @@ class TeamMap:
         if len(flat_idx) == 0:
             return
         self.clock += 1
-        W = self.shape[1]
+        W, B = self.shape[1], self.BLOCK
         r, c = np.divmod(np.asarray(flat_idx), W)
-        self.version[self.me, r // self.BLOCK, c // self.BLOCK] = self.clock
         self._fused = None
+        blocks = np.unique(np.stack([r // B, c // B], 1), axis=0)
+        me = self.me
+        for bi, bj in blocks:
+            sl = (slice(bi * B, (bi + 1) * B), slice(bj * B, (bj + 1) * B))
+            if self.tol is not None:
+                moved = np.abs(self.lo[me][sl] - self.pub[sl]).max() > self.tol
+                new_sweep = (self.swept[me][sl] & ~self.pub_swept[sl]).any()
+                if not (moved or new_sweep):
+                    continue                 # nothing a teammate would notice: don't publish
+            self.version[me, bi, bj] = self.clock
+            self.pub[sl] = self.lo[me][sl]
+            self.pub_swept[sl] = self.swept[me][sl]
 
     # --- views ----------------------------------------------------------------
     def fused(self) -> OccupancyMap:
@@ -69,8 +86,8 @@ class TeamMap:
         out = []
         for o, bi, bj in blocks:
             sl = (slice(bi * B, (bi + 1) * B), slice(bj * B, (bj + 1) * B))
-            out.append((int(o), int(bi), int(bj), int(self.version[o, bi, bj]),
-                        self.lo[o][sl].copy(), self.swept[o][sl].copy()))
+            lo, sw = (self.pub, self.pub_swept) if o == self.me else (self.lo[o], self.swept[o])
+            out.append((int(o), int(bi), int(bj), int(self.version[o, bi, bj]), lo[sl].copy(), sw[sl].copy()))
         return out
 
     def apply(self, packet):

@@ -35,6 +35,8 @@ def main():
             ("no radio + report trips", "batch-d4-none-report"))},
         "alloc": {n: {lab: bar(R, f"alloc-d{n}-{k}", "t_cov90") for lab, k in (
             ("shared maps only", "nocoord"), ("goal claims", "claims"), ("greedy auction", "auction"))} for n in (2, 4, 6)},
+        "scale": {n: {"t90": bar(R, f"scale-d{n}-perfect", "t_cov90"), "radio": bar(R, f"scale-d{n}-perfect", "radio_kB")}
+                  for n in (2, 4, 6, 8, 10)},
         "battery": {e: {"turn-back rule": bar(R, f"batch-d4-perfect-batt{e}", "final_coverage"),
                         "no rule": bar(R, f"batch-d4-perfect-batt{e}-nosafe-noswap", "final_coverage"),
                         "deaths_rule": bar(R, f"batch-d4-perfect-batt{e}", "battery_deaths"),
@@ -66,6 +68,7 @@ TEMPLATE = """<!DOCTYPE html>
  <div class="card"><h2>Victims the responders actually hear about</h2><p>4 explorers. Radio loses 12 dB per wall crossed.</p><canvas id="comms"></canvas></div>
  <div class="card"><h2>Who goes where: time to 90% coverage</h2><p>24 worlds, mean and standard error.</p>
   <select id="allocn"><option>2</option><option selected>4</option><option>6</option></select> drones<canvas id="alloc"></canvas></div>
+ <div class="card"><h2>Scaling on a building twice the size</h2><p>Time to 90% coverage flattens past 8 drones; radio traffic keeps climbing.</p><canvas id="scale"></canvas></div>
  <div class="card"><h2>Battery: coverage and lost drones</h2><p>4 drones; turn-back rule with pack swaps vs flying until empty.</p><canvas id="batt"></canvas></div>
 </div>
 <script>
@@ -91,6 +94,11 @@ function drawAlloc(n){
    scales:{y:{beginAtZero:true,title:{display:true,text:"seconds"}}}}});
 }
 document.getElementById("allocn").onchange=e=>drawAlloc(e.target.value); drawAlloc("4");
+const N = Object.keys(D.scale).filter(n=>D.scale[n].t90);
+new Chart(document.getElementById("scale"),{type:"bar",data:{labels:N.map(n=>n+" drones"),datasets:[
+  {label:"seconds to 90% coverage",data:N.map(n=>D.scale[n].t90.mean),backgroundColor:C[0],yAxisID:"y"},
+  {label:"radio traffic (MB)",data:N.map(n=>D.scale[n].radio.mean/1024),type:"line",borderColor:C[1],backgroundColor:C[1],yAxisID:"y2"}]},
+ options:{scales:{y:{beginAtZero:true,title:{display:true,text:"seconds"}},y2:{position:"right",beginAtZero:true,grid:{drawOnChartArea:false},title:{display:true,text:"MB per mission"}}}}});
 const E = Object.keys(D.battery);
 new Chart(document.getElementById("batt"),{type:"bar",data:{labels:E.map(e=>e+" s pack"),datasets:[
   {label:"coverage, turn-back rule",data:E.map(e=>D.battery[e]["turn-back rule"]?.mean),backgroundColor:C[2],yAxisID:"y"},

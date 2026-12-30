@@ -35,6 +35,7 @@ ap.add_argument("--width", type=float, default=40.0, help="building site width i
 ap.add_argument("--height", type=float, default=30.0)
 ap.add_argument("--victims", type=int, default=8)
 ap.add_argument("--min-reach", type=float, default=0.35, help="reject worlds with less reachable floor")
+ap.add_argument("--sync-tol", default="0.5", help="publish a map block only when a cell moved this much; 'none' = every touch")
 ap.add_argument("--name", default=None)
 a = ap.parse_args()
 lo, hi = map(int, a.seeds.split("-"))
@@ -52,6 +53,7 @@ def one(seed):
                      battery=BatteryConfig(enabled=a.battery is not None, endurance=a.battery or 300.0,
                                            safe_return=not a.no_safe_return,
                                            swap_time=None if a.no_swap else 45.0))
+    dc.sync_tol = None if a.sync_tol == "none" else float(a.sync_tol)
     if a.min_hits is not None:
         dc.tracks.min_hits = a.min_hits
     if a.score_th is not None:
