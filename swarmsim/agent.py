@@ -27,7 +27,8 @@ class DroneConfig:
     loc: LocalizationConfig = field(default_factory=LocalizationConfig)
     sense_period: float = 0.1     # 10 Hz lidar + thermal
     search_aware: bool = True     # frontiers = not yet swept by the thermal camera (vs. lidar only)
-    coordinate: bool = True       # discount frontiers near teammates' announced goals
+    coordinate: bool = True       # coordinate frontier choice with teammates heard on the radio
+    allocation: str = "claims"    # claims: discount teammates' announced goals | auction: greedy auction
     peer_timeout: float = 5.0     # forget a teammate's goal/position after this long without news
     replan_period: float = 2.0
     keep_goal_bonus: float = 3.0  # hysteresis: stick with the current goal unless something is clearly better
@@ -178,9 +179,14 @@ class Drone:
             if t < self.active_at:
                 return
             self.mode = "explore"
+        teammates = []
         if claims is None:
-            claims = [p["goal"] for p in self._fresh_peers(t)
-                      if p["goal"] is not None and p["mode"] == "explore"] if self.cfg.coordinate else []
+            fresh = [p for p in self._fresh_peers(t) if p["mode"] == "explore"] if self.cfg.coordinate else []
+            if self.cfg.allocation == "auction":
+                claims = []
+                teammates = [(p["pos"], p["goal"]) for p in fresh]
+            else:
+                claims = [p["goal"] for p in fresh if p["goal"] is not None]
         if self.mode == "report":
             if t - self.base_link_t <= 1.0:          # delivered (or a relay to the base is in reach)
                 self.mode = "explore"
@@ -239,7 +245,7 @@ class Drone:
                                 prefer_bonus=self.cfg.keep_goal_bonus, geofence=self.geofence,
                                 ignore=self.dead,
                                 searched=self.team.swept_any() if self.cfg.search_aware else None,
-                                visited=self.visited)
+                                visited=self.visited, teammates=teammates)
         self.n_plans += 1
         self.next_plan = t + self.cfg.replan_period
         if isinstance(plan, str):        # "no_start": hover, the next scans will usually fix it

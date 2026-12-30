@@ -13,7 +13,7 @@ DOCS = os.path.join(ROOT, "docs")
 
 def load():
     out = {}
-    for d in sorted(glob.glob(os.path.join(ROOT, "runs", "2026*-batch-*"))):
+    for d in sorted(glob.glob(os.path.join(ROOT, "runs", "2026*"))):
         sp, ep = os.path.join(d, "summary.json"), os.path.join(d, "episodes.jsonl")
         if not (os.path.exists(sp) and os.path.exists(ep)):
             continue
@@ -68,6 +68,20 @@ HEAD = ("| Setup | Coverage | Base map | Victims found | Victims at base | 90% c
         "Report delay | Crashes | Radio |\n|---|---|---|---|---|---|---|---|---|---|")
 
 
+ALLOC_HEAD = ("| Team | Shared maps only | + goal claims | + greedy auction |\n|---|---|---|---|")
+
+
+def ms(R, key):
+    if key not in R:
+        return "n/a"
+    v = R[key]["summary"]["t_cov90"]
+    return f"{v['mean']:.0f} s +- {v['sem']:.0f}" if v.get("sem") is not None else f"{v['mean']:.0f} s"
+
+
+def conflicts(R, key):
+    return f"{R[key]['summary']['drone_conflict_steps']['mean']:.0f}" if key in R else "n/a"
+
+
 def main():
     R = load()
     lines = ["# Results", "", "Each row is the mean over 8 seeded worlds (collapse 0.5, 10-minute limit) unless noted.",
@@ -106,6 +120,18 @@ def main():
             lines += [f"## {title}", "", DRIFT_HEAD] + [drift_row(n, r) for n, r in present] + [""]
         else:
             lines += [f"## {title}", "", HEAD] + [row(n, r) for n, r in present] + [""]
+    if any(k.startswith("alloc-") for k in R):
+        lines += ["## Task allocation (24 worlds, perfect radio): time to 90% coverage, mean +- standard error", "",
+                  ALLOC_HEAD]
+        for n in (2, 4, 6):
+            lines.append(f"| {n} drones | {ms(R, f'alloc-d{n}-nocoord')} | {ms(R, f'alloc-d{n}-claims')} | "
+                         f"{ms(R, f'alloc-d{n}-auction')} |")
+        lines += ["", "Drone-to-drone close calls (sim steps with two drones under 0.45 m apart), same runs:", "",
+                  ALLOC_HEAD]
+        for n in (2, 4, 6):
+            lines.append(f"| {n} drones | {conflicts(R, f'alloc-d{n}-nocoord')} | {conflicts(R, f'alloc-d{n}-claims')} | "
+                         f"{conflicts(R, f'alloc-d{n}-auction')} |")
+        lines.append("")
     open(os.path.join(DOCS, "results.md"), "w").write("\n".join(lines))
 
     # plots

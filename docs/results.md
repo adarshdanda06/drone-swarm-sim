@@ -75,3 +75,19 @@ Each row is the mean over 8 seeded worlds (collapse 0.5, 10-minute limit) unless
 |---|---|---|---|---|---|---|---|---|---|
 | lidar map frontiers | 91.1% | n/a | 82.8% | n/a | 271 s (13/16) | n/a | n/a | 0 | n/a |
 | thermal-sweep frontiers | 98.6% | n/a | 93.8% | n/a | 320 s (16/16) | n/a | n/a | 0 | n/a |
+
+## Task allocation (24 worlds, perfect radio): time to 90% coverage, mean +- standard error
+
+| Team | Shared maps only | + goal claims | + greedy auction |
+|---|---|---|---|
+| 2 drones | 189 s +- 13 | 152 s +- 9 | 155 s +- 8 |
+| 4 drones | 130 s +- 10 | 121 s +- 8 | 116 s +- 7 |
+| 6 drones | 114 s +- 7 | 118 s +- 5 | 101 s +- 5 |
+
+Drone-to-drone close calls (sim steps with two drones under 0.45 m apart), same runs:
+
+| Team | Shared maps only | + goal claims | + greedy auction |
+|---|---|---|---|
+| 2 drones | 143 | 63 | 71 |
+| 4 drones | 720 | 418 | 287 |
+| 6 drones | 1700 | 1208 | 880 |

@@ -17,6 +17,7 @@ ap.add_argument("--t-max", type=float, default=600)
 ap.add_argument("--lidar-only", action="store_true", help="frontiers from the lidar map only (ablation)")
 ap.add_argument("--comms", default="perfect", choices=["perfect", "none", "radio"])
 ap.add_argument("--no-coord", action="store_true", help="share maps but not goals (ablation)")
+ap.add_argument("--auction", action="store_true", help="greedy auction instead of goal claims")
 ap.add_argument("--report", action="store_true", help="fly back toward the base to deliver victim reports")
 ap.add_argument("--fail-k", type=int, default=0, help="this many drones fail at random times in 30-150 s")
 ap.add_argument("--wall-db", type=float, default=None, help="radio loss per wall crossed")
@@ -35,6 +36,7 @@ def one(seed):
     if a.bias is not None:
         lc.bias_max = a.bias
     dc = DroneConfig(search_aware=not a.lidar_only, coordinate=not a.no_coord,
+                     allocation="auction" if a.auction else "claims",
                      report_policy="return" if a.report else "none", loc=lc)
     cc = CommsConfig(model=a.comms)
     if a.wall_db is not None:
@@ -51,7 +53,7 @@ def one(seed):
 
 if __name__ == "__main__":
     cfg = vars(a)
-    tag = (f"batch-d{a.drones}-{a.comms}{'-nocoord' if a.no_coord else ''}{'-lidaronly' if a.lidar_only else ''}"
+    tag = (f"batch-d{a.drones}-{a.comms}{'-nocoord' if a.no_coord else ''}{'-auction' if a.auction else ''}{'-lidaronly' if a.lidar_only else ''}"
            f"{'-report' if a.report else ''}{f'-fail{a.fail_k}' if a.fail_k else ''}"
            f"{f'-wall{a.wall_db:g}' if a.wall_db is not None else ''}"
            f"{('-drift' + ('-nomatch' if a.no_match else '') + (f'-bias{a.bias:g}' if a.bias is not None else '')) if a.drift else ''}")
@@ -63,14 +65,15 @@ if __name__ == "__main__":
             f.write(json.dumps(r) + "\n")
     def agg(k):
         v = [r[k] for r in rows if r[k] is not None]
-        return {"mean": round(st.mean(v), 3) if v else None, "n": len(v)}
+        return {"mean": round(st.mean(v), 3) if v else None, "n": len(v),
+                "sem": round(st.stdev(v) / len(v) ** 0.5, 3) if len(v) > 1 else None}
     summ = {k: agg(k) for k in ["final_coverage", "final_searched", "final_base_coverage", "victims_found",
                                  "victims_at_base", "t_cov50", "t_cov90", "t_base90", "t_all_victims",
                                  "t_all_at_base", "collisions", "drone_conflict_steps", "distance_m",
                                  "radio_kB", "report_trips", "mean_links", "victim_delivery_delay",
                                  "pose_err_mean", "pose_err_max", "map_false_occ", "victim_loc_err",
                                  "sim_time", "wall_time_s"]}
-    summ["config"] = tag
+    summ["config"] = a.name or tag
     summ["victim_recall"] = round(sum(r["victims_found"] for r in rows) / sum(r["victims_total"] for r in rows), 3)
     summ["recall_at_base"] = round(sum(r["victims_at_base"] for r in rows) / sum(r["victims_total"] for r in rows), 3)
     summ["landed_rate"] = round(sum(r["all_landed"] for r in rows) / len(rows), 3)

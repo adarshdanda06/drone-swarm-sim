@@ -1,0 +1,121 @@
+{
+  "final_coverage": {
+    "mean": 0.993,
+    "n": 24,
+    "sem": 0.001
+  },
+  "final_searched": {
+    "mean": 0.992,
+    "n": 24,
+    "sem": 0.001
+  },
+  "final_base_coverage": {
+    "mean": 0.993,
+    "n": 24,
+    "sem": 0.001
+  },
+  "victims_found": {
+    "mean": 7.792,
+    "n": 24,
+    "sem": 0.085
+  },
+  "victims_at_base": {
+    "mean": 7.792,
+    "n": 24,
+    "sem": 0.085
+  },
+  "t_cov50": {
+    "mean": 57.042,
+    "n": 24,
+    "sem": 3.994
+  },
+  "t_cov90": {
+    "mean": 118.463,
+    "n": 24,
+    "sem": 4.682
+  },
+  "t_base90": {
+    "mean": 118.504,
+    "n": 24,
+    "sem": 4.683
+  },
+  "t_all_victims": {
+    "mean": 134.363,
+    "n": 19,
+    "sem": 6.437
+  },
+  "t_all_at_base": {
+    "mean": 134.526,
+    "n": 19,
+    "sem": 6.441
+  },
+  "collisions": {
+    "mean": 0,
+    "n": 24,
+    "sem": 0.0
+  },
+  "drone_conflict_steps": {
+    "mean": 1207.75,
+    "n": 24,
+    "sem": 113.941
+  },
+  "distance_m": {
+    "mean": 1019.811,
+    "n": 24,
+    "sem": 44.754
+  },
+  "radio_kB": {
+    "mean": 70889.708,
+    "n": 24,
+    "sem": 3077.549
+  },
+  "report_trips": {
+    "mean": 0,
+    "n": 24,
+    "sem": 0.0
+  },
+  "mean_links": {
+    "mean": 21.0,
+    "n": 24,
+    "sem": 0.0
+  },
+  "victim_delivery_delay": {
+    "mean": 0.212,
+    "n": 24,
+    "sem": 0.011
+  },
+  "pose_err_mean": {
+    "mean": 0.0,
+    "n": 24,
+    "sem": 0.0
+  },
+  "pose_err_max": {
+    "mean": 0.0,
+    "n": 24,
+    "sem": 0.0
+  },
+  "map_false_occ": {
+    "mean": 0.001,
+    "n": 24,
+    "sem": 0.0
+  },
+  "victim_loc_err": {
+    "mean": 0.191,
+    "n": 24,
+    "sem": 0.009
+  },
+  "sim_time": {
+    "mean": 282.556,
+    "n": 24,
+    "sem": 12.033
+  },
+  "wall_time_s": {
+    "mean": 51.056,
+    "n": 24,
+    "sem": 2.599
+  },
+  "config": "alloc-d6-claims",
+  "victim_recall": 0.974,
+  "recall_at_base": 0.974,
+  "landed_rate": 1.0
+}

@@ -39,7 +39,7 @@ the better tool. A 4-drone, 10-minute mission runs in under a minute of wall tim
 | Lidar | 180-beam 2D lidar, 6 m range, 2 cm noise, 2% dropped beams. |
 | Thermal camera | 4 m range, needs line of sight, detection chance falls with distance, noisy position. |
 | Map | Log-odds occupancy grid (0.2 m cells) plus a "swept by the thermal camera" layer. |
-| Planner | Frontier exploration: Dijkstra over a costmap that prefers mid-corridor paths, frontier clusters scored by unswept area x exp(-0.12 x path cost), goal hysteresis, failure blacklisting. |
+| Planner | Frontier exploration: Dijkstra over a costmap that prefers mid-corridor paths, frontier clusters scored by unswept area x exp(-0.12 x path cost), goal hysteresis, failure blacklisting. Team goals by goal claims or a greedy sequential auction. |
 | Control | Pure-pursuit path following with a braking layer from the latest scan; lower id has right of way between drones. |
 | Map sharing | Each drone writes only its own layer; layers are cut into 2 m blocks with owner-issued version numbers and synced by anti-entropy gossip, so data can arrive late, twice or relayed and still merge correctly (a CRDT-style design). |
 | Radio | Log-distance path loss plus a fixed loss per wall crossed, packet drops near the edge of the link budget, a base station at the entry, multi-hop relaying through teammates. |
@@ -59,9 +59,11 @@ the better tool. A 4-drone, 10-minute mission runs in under a minute of wall tim
 - **Mapping is not searching.** The lidar sees 6 m but the thermal camera only 4 m, so a
   lidar-driven explorer looks into a room from the doorway, calls it mapped, and leaves. Making
   frontiers come from the thermal-sweep layer found 11 percentage points more victims.
-- **Goal sharing helps small teams, not big ones.** With 2 drones, sharing goals as well as maps cut
-  time to 90% coverage from 196 s to 146 s. With 4, sharing maps alone already spreads the
-  drones out, and the claim penalty sends them on slightly longer trips (107 s vs 117 s, within noise).
+- **How drones split the work matters more as the team grows.** Over 24 worlds, telling
+  teammates your goal (claims) helps a pair most: 189 s to 152 s to reach 90% coverage. With 6
+  drones claims stop helping, but a greedy auction, where every drone runs the same assignment on
+  the shared map and so agrees without extra messages, gets 101 s vs 118 s and cuts drone-to-drone
+  close calls by about 30%.
 - **Reporting has a price.** Fly-back-to-report gets victims to the responders sooner, but
   every trip back costs exploration time (90% coverage at 146 s instead of 119 s).
 - **Bugs that taught something** (each was a real failure in testing): lidar pinholes that broke

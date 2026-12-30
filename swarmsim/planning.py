@@ -114,8 +114,8 @@ def nearest_trav(cm: Costmap, rc, max_cells=15):
     return tuple(cand[k])
 
 
-def shortest_paths(cm: Costmap, res, start_rc):
-    G = _graph(cm, res)
+def shortest_paths(cm: Costmap, res, start_rc, G=None):
+    G = _graph(cm, res) if G is None else G
     W = cm.trav.shape[1]
     s = start_rc[0] * W + start_rc[1]
     dist, pred = dijkstra(G, directed=False, indices=s, return_predecessors=True)
@@ -191,7 +191,7 @@ class Plan:
 
 def plan_exploration(state, res, pos_xy, cfg: PlannerConfig, claims=(), blacklist=(),
                      prefer=None, prefer_bonus=1.0, geofence=None, ignore=None, searched=None,
-                     visited=None, _relaxed=False):
+                     visited=None, teammates=(), _relaxed=False):
     """Pick the best frontier for a drone at pos_xy. Returns a Plan, None when no reachable
     frontier is left, or "no_start" when the drone's own position can't be routed from.
 
@@ -202,13 +202,16 @@ def plan_exploration(state, res, pos_xy, cfg: PlannerConfig, claims=(), blacklis
     searched:  bool grid of cells the thermal camera has swept. If given, free-but-unswept cells
                count as "unknown" for frontiers and gain: the drone explores for victims, not
                just for walls (lidar sees 6 m, the thermal camera only 4 m).
+    teammates: [((x, y), goal or None), ...] teammates heard from recently. If given, goals are
+               chosen by a greedy auction (see `_auction`) instead of independently.
     """
     cm = build_costmap(state, res, cfg, geofence, visited)
     rc = (int(pos_xy[1] // res), int(pos_xy[0] // res))
     start = nearest_trav(cm, rc)
     if start is None:
         return "no_start"        # drone is somewhere the costmap won't route from; caller retries
-    dist, pred, s = shortest_paths(cm, res, start)
+    G = _graph(cm, res)
+    dist, pred, s = shortest_paths(cm, res, start, G)
     unknown = cm.state == UNKNOWN
     if searched is not None:
         unknown = unknown | ((cm.state == FREE) & ~searched)
@@ -218,7 +221,12 @@ def plan_exploration(state, res, pos_xy, cfg: PlannerConfig, claims=(), blacklis
     if not clusters:
         return None
     gain = info_gain_map(cm, res, cfg.gain_radius, unknown)
-    best = None
+    if teammates:
+        best = _auction(cm, res, G, dist, clusters, gain, teammates, cfg, blacklist, prefer, prefer_bonus)
+        if best is not None:
+            clusters = []                 # skip the independent scoring below
+    else:
+        best = None
     for cl in clusters:
         d = dist[cl[:, 0], cl[:, 1]]
         if not np.isfinite(d).any():
@@ -242,7 +250,8 @@ def plan_exploration(state, res, pos_xy, cfg: PlannerConfig, claims=(), blacklis
             # the hard minimum shrunk to just above the body radius so it can squeeze back out.
             loose = dataclasses.replace(cfg, tight_radius=cfg.escape_radius)
             return plan_exploration(state, res, pos_xy, loose, claims, blacklist, prefer,
-                                    prefer_bonus, geofence, ignore, searched, visited, _relaxed=True)
+                                    prefer_bonus, geofence, ignore, searched, visited, teammates,
+                                    _relaxed=True)
         return None
     u, g, d, size = best
     W = state.shape[1]
@@ -251,6 +260,62 @@ def plan_exploration(state, res, pos_xy, cfg: PlannerConfig, claims=(), blacklis
     path_xy = (np.array(path, float)[:, ::-1] + 0.5) * res
     path_xy = np.vstack([np.asarray(pos_xy)[None], path_xy])
     return Plan(goal_rc=g, path_xy=path_xy, utility=u, cost=d, cluster_size=size)
+
+
+def _auction(cm, res, G, my_dist, clusters, gain, teammates, cfg, blacklist, prefer, prefer_bonus):
+    """Greedy sequential auction over (drone, frontier cluster) pairs.
+
+    Every drone runs the same computation on (nearly) the same shared map, so they reach the
+    same answer without extra messages. Each round, the pair with the highest utility wins:
+    that drone gets that cluster, both leave the auction, and clusters within `claim_radius` of
+    the won goal lose most of their value (the winner will see that area anyway). It stops as
+    soon as this drone (row 0) wins something. Returns (utility, goal_rc, cost, size) or None.
+    """
+    dists, prefs = [my_dist], [prefer]
+    for xy, their_goal in teammates:
+        prefs.append(their_goal)          # teammates stick to their goals too (same hysteresis)
+        st = nearest_trav(cm, (int(xy[1] // res), int(xy[0] // res)))
+        dists.append(shortest_paths(cm, res, st, G)[0] if st is not None else None)
+    R, C = len(dists), len(clusters)
+    U = np.full((R, C), -np.inf)
+    goal = [[None] * C for _ in range(R)]
+    cost = np.full((R, C), np.inf)
+    for r, D in enumerate(dists):
+        if D is None:
+            continue
+        for c, cl in enumerate(clusters):
+            d = D[cl[:, 0], cl[:, 1]]
+            if not np.isfinite(d).any():
+                continue
+            k = int(np.argmin(d))
+            g = tuple(cl[k])
+            gxy = (np.array(g[::-1]) + 0.5) * res
+            u = float(gain[g]) * np.exp(-cfg.lam * d[k])
+            if r == 0 and any(np.hypot(*(gxy - np.asarray(b))) < 1.0 for b in blacklist):
+                continue
+            pr = prefs[r]
+            if pr is not None and np.min(np.hypot(*((cl[:, ::-1] + 0.5) * res - np.asarray(pr)).T)) < 2.0:
+                u *= prefer_bonus
+            U[r, c], goal[r][c], cost[r, c] = u, g, d[k]
+    if not np.isfinite(U[0]).any():
+        return None
+    centers = np.array([(cl.mean(0)[::-1] + 0.5) * res for cl in clusters])
+    alive_r = np.ones(R, bool)
+    alive_c = np.ones(C, bool)
+    W = U.copy()
+    while alive_r[0] and alive_c.any():
+        M = np.where(alive_r[:, None] & alive_c[None], W, -np.inf)
+        if not np.isfinite(M).any():
+            break
+        r, c = np.unravel_index(np.argmax(M), M.shape)
+        if r == 0:
+            return (float(U[0, c]), goal[0][c], float(cost[0, c]), len(clusters[c]))
+        alive_r[r], alive_c[c] = False, False
+        near = np.linalg.norm(centers - centers[c], axis=1) < cfg.claim_radius
+        W[:, near] *= (1 - cfg.claim_penalty)
+    # more drones than useful frontiers: take our own best, even if a teammate has it
+    c = int(np.argmax(U[0]))
+    return (float(U[0, c]), goal[0][c], float(cost[0, c]), len(clusters[c]))
 
 
 def plan_to(state, res, pos_xy, goal_xy, cfg: PlannerConfig, geofence=None, visited=None):
