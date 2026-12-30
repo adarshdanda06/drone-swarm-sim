@@ -36,6 +36,11 @@ Interactive results: open [docs/dashboard.html](docs/dashboard.html) in a browse
   263 s to 134 s; 10 drones add almost nothing (132 s) while radio traffic keeps climbing.
 - **Bandwidth:** publishing a map block only when a cell really changed (not on every touch) cuts
   radio traffic by **37%** with identical coverage, and the convergence property tests still pass.
+- **Aftershocks:** when new rubble falls mid-mission, a map merge where fresh evidence outvotes old
+  cuts the rubble a drone has seen but the team map still calls free from **11% to 4%**, and missions
+  with a crash from **12 to 7 of 25**, at 55% more radio traffic (25 buildings).
+- **Learned victim prior:** a negative result. Even a prior that knows the exact victim spots doesn't
+  find people sooner here, because the route, not the target, sets the pace (details below).
 
 Full tables: [docs/results.md](docs/results.md). How it works: [docs/DESIGN.md](docs/DESIGN.md). Plots: [team size](docs/team_size.png), [radio](docs/comms.png).
 
@@ -75,6 +80,11 @@ the better tool. A 4-drone, 10-minute mission runs in under a minute of wall tim
 6. **Extensions (done):** auction task allocation, battery limits, victim reports without ids, relay drones,
    tests on every push (GitHub Actions), interactive dashboard, convergence property tests,
    scaling to 10 drones on a bigger building, and a bandwidth cut for map sync.
+7. **Learned victim prior (done):** a small NumPy network trained on the drones' own partial maps
+   predicts where people are; the planner weights unexplored area by it. Tested on held-out
+   buildings against a perfect-knowledge bound.
+8. **Aftershocks (done):** new rubble falls mid-mission. A time-aware map merge lets fresh
+   evidence outvote old, and drones replan the moment their path (including the way home) is blocked.
 
 ## Findings worth talking about
 
@@ -94,6 +104,20 @@ the better tool. A 4-drone, 10-minute mission runs in under a minute of wall tim
   more (88%) but none come back.
 - **One view of a warm blob isn't evidence.** Each object is seen dozens of times, so a minimum hit
   count barely matters; the person-likeness score is what separates people from hot debris.
+- **Summing evidence assumes the world stands still.** The original map merge adds every drone's
+  log-odds, so three old "free" looks outvote one fresh look at new rubble. Storing when each cell
+  was last seen, and letting a confident fresh look win, fixed most of it for one extra byte per
+  cell sent. Replanning the moment a path is blocked added nothing on top, and with the old merge it
+  made things worse (16 vs 12 of 25 missions with a crash), because a drone that replans on a map
+  that can't see the rubble just finds a new way into it. Some drones still end up sealed in by new
+  rubble (only 64% to 72% of missions get every drone home), which no map fix can solve.
+- **Knowing where people are barely helps here, and that's the finding.** A learned prior ranks
+  likely spots better than any single hand-made feature (ROC AUC 0.59 vs 0.57), but even an
+  oracle that knows the exact victim spots doesn't find people faster: on 24 held-out buildings
+  4 drones find half the victims in 68 s with no prior and 76 s with the oracle, and with too
+  little time for a big building the oracle gains 0.5 of 14 victims, within noise. A drone only
+  learns where a corridor leads by flying it, so the route, not the target, sets the pace. A
+  prior would matter with much longer sensor range or a map known in advance.
 - **Bugs that taught something** (each was a real failure in testing): lidar pinholes that broke
   corridors; distance transforms that overstate clearance by half a cell (fixing it took crashes
   from ~1 per run to 0); map noise sealing a drone inside a crack (cells it has flown through are
@@ -110,6 +134,8 @@ python scripts/batch.py --seeds 0-7 --drones 4 --comms radio --report   # 8 miss
 sh scripts/m2_sweep.sh; sh scripts/m3_sweep.sh; sh scripts/m4_sweep.sh # all benchmarks
 sh scripts/alloc_sweep.sh; sh scripts/m6_sweep.sh                       # allocation and extensions
 sh scripts/scale_sweep.sh; sh scripts/bw_sweep.sh                        # scaling and bandwidth
+python scripts/train_prior.py                 # train the victim prior (swarmsim/models/)
+sh scripts/prior_sweep.sh; sh scripts/shock_sweep.sh                     # prior and aftershocks
 python scripts/report.py                      # docs/results.md and plots
 python scripts/dashboard.py                   # docs/dashboard.html
 ```
@@ -128,6 +154,7 @@ swarmsim/teammap.py       per-owner map layers, block versions, anti-entropy syn
 swarmsim/comms.py         radio models, link budget through walls, base station
 swarmsim/localization.py  odometry drift and scan matching
 swarmsim/tracks.py        victim reports from id-free thermal blobs
+swarmsim/prior.py         learned victim prior: map features, NumPy MLP, ROC AUC
 swarmsim/planning.py      costmap, Dijkstra, frontier clusters, goal scoring, path shortcutting
 swarmsim/control.py       path follower with braking
 swarmsim/agent.py         one drone: sense -> map -> plan -> act, reporting, failure handling
@@ -140,6 +167,7 @@ swarmsim/render.py        summary plot and video
 - 2D at a fixed altitude: no flying over rubble, no multiple floors.
 - Heading is assumed known; only x and y drift.
 - Radio bandwidth is counted but not limited.
+- Aftershocks only add rubble; nothing that was blocked opens up.
 - Crashes are rare but not zero in the hardest settings (about 2 per mission with doubled drift
   or with 2 drones lost and no report trips); the braking layer only sees what the latest scan
   and teammates' broadcasts show.

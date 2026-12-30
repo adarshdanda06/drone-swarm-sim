@@ -249,12 +249,12 @@ def main():
           ("Time-aware merge, replan on timer", "shock-d4-recent-noblock"),
           ("Time-aware merge + replan when blocked", "shock-d4-recent-block")]
     if any(k in R for _, k in sh[1:]):
-        lines += ["## Aftershocks (4 drones, perfect radio, 8 rubble piles fall at 90 s and 180 s, 24 buildings)", "",
+        lines += ["## Aftershocks (4 drones, perfect radio, 8 rubble piles fall at 90 s and 180 s, 25 buildings)", "",
                   "'Seen but still free' counts surface cells of new rubble that some drone's lidar has seen since "
                   "they fell, yet the merged team map still calls free at the end (the team had the evidence and "
                   "ignored it). 'Never re-seen' are the rest: no one flew back past them.", "",
-                  "| Setup | Coverage | Victims found | Impacts (steps in contact) | Seen but still free | Never re-seen, shown free | All drones home | Radio |",
-                  "|---|---|---|---|---|---|---|---|"]
+                  "| Setup | Coverage | Victims found | Missions with an impact | Impacts (steps in contact) | Seen but still free | Never re-seen, shown free | All drones home | Radio |",
+                  "|---|---|---|---|---|---|---|---|---|"]
         for lab, k in sh:
             if k not in R:
                 continue
@@ -263,6 +263,7 @@ def main():
             seen = g('stale_seen_final')
             tot = g('rubble_seen_final')
             lines.append(f"| {lab} | {100 * g('final_coverage'):.1f}% | {100 * S['victim_recall']:.1f}% | "
+                         f"{sum(r.get('crash_events', 0) > 0 for r in R[k]['rows'])} of {len(R[k]['rows'])} | "
                          f"{g('crash_events'):.2f} ({g('collisions'):.1f}) | {seen:.1f} of {tot:.1f} cells ({100 * seen / max(tot, 1e-9):.0f}%) | "
                          f"{g('stale_free_final') - seen:.0f} | {100 * S['landed_rate']:.0f}% | {g('radio_kB') / 1024:.0f} MB |")
         lines.append("")

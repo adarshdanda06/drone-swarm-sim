@@ -164,3 +164,15 @@ Big building (60 m x 45 m, 14 victims), 4 drones, only 150 s: not enough time to
 13 buildings (the rest of seeds 3000-3015 can't be generated at this size).
 
 Ranking unswept cells near the mapped area on held-out buildings (ROC AUC): learned net 0.59, 'near clutter' feature alone 0.57, 'near obstacles' 0.51, random 0.50.
+
+## Aftershocks (4 drones, perfect radio, 8 rubble piles fall at 90 s and 180 s, 25 buildings)
+
+'Seen but still free' counts surface cells of new rubble that some drone's lidar has seen since they fell, yet the merged team map still calls free at the end (the team had the evidence and ignored it). 'Never re-seen' are the rest: no one flew back past them.
+
+| Setup | Coverage | Victims found | Missions with an impact | Impacts (steps in contact) | Seen but still free | Never re-seen, shown free | All drones home | Radio |
+|---|---|---|---|---|---|---|---|---|
+| No aftershock | 99.2% | 96.5% | 1 of 25 | 0.04 (0.0) | 0.0 of 0.0 cells (0%) | 0 | 100% | 18 MB |
+| Static map merge, replan on timer | 97.1% | 96.0% | 12 of 25 | 0.76 (0.8) | 9.5 of 88.8 cells (11%) | 65 | 60% | 23 MB |
+| Static merge + replan when the path is blocked | 95.2% | 92.5% | 16 of 25 | 2.08 (2.7) | 7.2 of 81.9 cells (9%) | 64 | 68% | 21 MB |
+| Time-aware merge, replan on timer | 96.7% | 95.5% | 7 of 25 | 0.68 (0.7) | 3.7 of 86.8 cells (4%) | 65 | 72% | 36 MB |
+| Time-aware merge + replan when blocked | 95.8% | 93.5% | 7 of 25 | 0.76 (0.8) | 3.6 of 81.3 cells (4%) | 69 | 64% | 35 MB |

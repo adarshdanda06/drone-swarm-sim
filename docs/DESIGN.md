@@ -183,7 +183,9 @@ the team already mapped), never on a drone, a victim or the entry. Two things br
 
 The metric that separates the merges is not "stale cells" in general (a drone can't know about
 rubble nobody flew past again) but rubble that some drone's lidar has seen since it fell and that
-the merged map still calls free: evidence the team had and ignored.
+the merged map still calls free: evidence the team had and ignored. Over 25 buildings that share
+falls from 11% to 4% with the time-aware merge, and missions with a crash from 12 to 7; replanning
+on a blocked path adds nothing beyond that (`results.md`).
 
 ## 12. Testing approach
 
