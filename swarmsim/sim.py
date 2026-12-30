@@ -185,6 +185,8 @@ def run_episode(world_cfg: WorldConfig, sim_cfg: SimConfig, drone_cfg: DroneConf
         "radio_kB": round(radio.bytes / 1024, 1),
         "report_trips": sum(d.n_report_trips for d in drones),
         **_report_metrics(drones, base, world),
+        # map blocks the responders still hold an old version of at the end (0 = fully synced)
+        "base_stale_blocks": int(sum((base.team.version[d.id] < d.team.version[d.id]).sum() for d in drones)),
         "battery_returns": sum(d.n_battery_returns for d in drones),
         "relaunches": sum(d.n_relaunches for d in drones),
         "battery_deaths": sum(d.battery_dead for d in drones),
