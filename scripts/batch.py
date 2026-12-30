@@ -72,6 +72,8 @@ if __name__ == "__main__":
            f"{'-report' if a.report else ''}{f'-fail{a.fail_k}' if a.fail_k else ''}"
            f"{f'-wall{a.wall_db:g}' if a.wall_db is not None else ''}"
            f"{(f'-batt{a.battery:g}' + ('-nosafe' if a.no_safe_return else '') + ('-noswap' if a.no_swap else '')) if a.battery else ''}"
+           f"{f'-hits{a.min_hits}' if a.min_hits is not None else ''}{f'-th{a.score_th:g}' if a.score_th is not None else ''}"
+           f"{f'-relays{a.relays}' if a.relays else ''}"
            f"{('-drift' + ('-nomatch' if a.no_match else '') + (f'-bias{a.bias:g}' if a.bias is not None else '')) if a.drift else ''}")
     run_id, path = new_run(a.name or tag, cfg)
     with Pool(min(4, len(seeds))) as p:

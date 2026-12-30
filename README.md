@@ -1,13 +1,16 @@
 # Drone swarm search for collapsed buildings (simulation)
 
 A team of small quadrotors flies into a collapsed building, maps it, and hunts for survivors with
-thermal cameras. They share maps over a radio that concrete rubble keeps cutting, pass data
-along through each other, fly back to report when they've been out of contact too long, keep
-going when teammates fail, and correct their own position drift by matching lidar scans
-against the shared map. Everything runs in a small Python simulator built for this project, on
+thermal cameras. They split the search with an auction, share maps over a radio that concrete
+rubble keeps cutting, pass data along through each other, post relay drones to keep a link to
+the responders, fly back before their batteries run out, keep going when teammates fail, tell
+people from warm debris, and correct their own position drift by matching lidar scans against
+the shared map. Everything runs in a small Python simulator built for this project, on
 a laptop CPU, so the whole pipeline is readable end to end and 100-mission benchmarks take minutes.
 
-![4 drones, lossy radio, one drone fails](docs/demo_team.png)
+![4 explorers and 2 relay drones, lossy radio, batteries and drift](docs/demo_team.png)
+
+Interactive results: open [docs/dashboard.html](docs/dashboard.html) in a browser.
 
 ## Headline results (8 seeded worlds per row, 10-minute missions)
 
@@ -15,11 +18,20 @@ a laptop CPU, so the whole pipeline is readable end to end and 100-mission bench
 - **Search, not just mapping:** steering exploration by what the thermal camera has swept, not
   by what the lidar has mapped, raises victims found from **83% to 94%** for a single drone.
 - **Lossy radio:** with 12 dB lost per wall crossed, a "fly back to report" rule cuts the delay
-  before the responders hear about a victim from **24 s to 14 s** (and from 51 s to 18 s after a drone fails).
-- **Failures:** with **2 of 4 drones lost** mid-mission, the team still covers 99% and reports 97% of victims.
+  before the responders hear about a victim from **37 s to 16 s** (and from 41 s to 21 s after a drone fails).
+- **Failures:** with **2 of 4 drones lost** mid-mission, the team still covers 99% and reports 95% of victims.
 - **Position drift:** without correction, odometry drift wrecks the map (**~80% of mapped walls
   are false**, coverage falls to 53% for one drone and a 4-drone team averages 26 crashes a mission).
   Scan matching keeps position error around **3 cm** and coverage back at 97 to 99%.
+
+- **Who goes where:** a greedy auction that every drone computes on the shared map (no extra
+  messages) gets 6 drones to 90% coverage in **101 s vs 118 s** for goal claims (24 worlds).
+- **Relays:** posting 2 drones as radio relays cuts the delay before responders hear about a
+  victim from **37 s to 8 s**, better than sending a 5th explorer with report trips (12 s).
+- **Batteries:** with a turn-back rule that checks the real trip home against what's left in the
+  pack, **0 of 4 drones are lost**; flying until empty loses all 4 with 2 to 3 minute packs.
+- **People vs warm debris:** requiring a person-shaped heat score cuts false victim reports from
+  **3.9 to 0.75 per mission** at the same 92% recall.
 
 Full tables: [docs/results.md](docs/results.md). Plots: [team size](docs/team_size.png), [radio](docs/comms.png).
 
@@ -45,6 +57,9 @@ the better tool. A 4-drone, 10-minute mission runs in under a minute of wall tim
 | Radio | Log-distance path loss plus a fixed loss per wall crossed, packet drops near the edge of the link budget, a base station at the entry, multi-hop relaying through teammates. |
 | Failures | Drones can die at any time; teammates notice through missing heartbeats, the dead drone's goals expire, and its unexplored area is picked up again. |
 | Localization | Odometry with a wandering velocity bias; correlative scan matching against the fused team map. |
+| Battery | Drain grows with speed; turn back while the measured trip home (x1.5) plus a reserve still fits; 45 s pack swap at the entry, then relaunch. |
+| Victim reports | The thermal camera outputs id-free warm blobs with a person score; each world adds warm decoys; a report is confirmed after several consistent views, and reports merge across the team. |
+| Relays | Chosen drones hover at the farthest point toward the explorers that keeps a solid link (judged with walls on the shared map) back to the base or the relay ahead. |
 
 ## Milestones
 
@@ -53,6 +68,8 @@ the better tool. A 4-drone, 10-minute mission runs in under a minute of wall tim
 3. **Bad radio and failures (done):** wall-attenuated radio, gossip relaying, fly-back-to-report, failure recovery.
 4. **Position drift (done):** odometry drift and scan matching, alone and with the lossy radio.
 5. **Benchmarks and write-up (done):** every result above comes from `scripts/*_sweep.sh` and `scripts/report.py`.
+6. **Extensions (done):** auction task allocation, battery limits, victim reports without ids, relay drones,
+   tests on every push (GitHub Actions), interactive dashboard.
 
 ## Findings worth talking about
 
@@ -65,7 +82,13 @@ the better tool. A 4-drone, 10-minute mission runs in under a minute of wall tim
   the shared map and so agrees without extra messages, gets 101 s vs 118 s and cuts drone-to-drone
   close calls by about 30%.
 - **Reporting has a price.** Fly-back-to-report gets victims to the responders sooner, but
-  every trip back costs exploration time (90% coverage at 146 s instead of 119 s).
+  every trip back costs exploration time (90% coverage at 121 s instead of 107 s). Relays
+  avoid the trips: the explorers keep exploring while two hovering drones carry the traffic.
+- **Batteries change the whole plan.** With 2-minute packs the team needs about 20 trips home and
+  reaches 77% coverage in 10 minutes without losing a drone; drones that ignore the battery cover
+  more (88%) but none come back.
+- **One view of a warm blob isn't evidence.** Each object is seen dozens of times, so a minimum hit
+  count barely matters; the person-likeness score is what separates people from hot debris.
 - **Bugs that taught something** (each was a real failure in testing): lidar pinholes that broke
   corridors; distance transforms that overstate clearance by half a cell (fixing it took crashes
   from ~1 per run to 0); map noise sealing a drone inside a crack (cells it has flown through are
@@ -77,10 +100,12 @@ the better tool. A 4-drone, 10-minute mission runs in under a minute of wall tim
 pip install -r requirements.txt               # numpy, scipy, matplotlib, pytest; ffmpeg for MP4
 python -m pytest -q tests                     # unit tests (~1 s)
 python scripts/run_single.py --seed 1 --video # one drone, one mission
-python scripts/demo.py --seed 3 --drones 4 --comms radio --report --fail 1:80 --drift
+python scripts/demo.py --seed 3 --drones 6 --relays 2 --comms radio --battery 240 --drift --auction
 python scripts/batch.py --seeds 0-7 --drones 4 --comms radio --report   # 8 missions in parallel
 sh scripts/m2_sweep.sh; sh scripts/m3_sweep.sh; sh scripts/m4_sweep.sh # all benchmarks
+sh scripts/alloc_sweep.sh; sh scripts/m6_sweep.sh                       # allocation and extensions
 python scripts/report.py                      # docs/results.md and plots
+python scripts/dashboard.py                   # docs/dashboard.html
 ```
 
 Every run writes `run.json` (config and environment), metrics and per-episode results under
@@ -96,6 +121,7 @@ swarmsim/mapping.py       log-odds occupancy grid, thermal sweep layer
 swarmsim/teammap.py       per-owner map layers, block versions, anti-entropy sync
 swarmsim/comms.py         radio models, link budget through walls, base station
 swarmsim/localization.py  odometry drift and scan matching
+swarmsim/tracks.py        victim reports from id-free thermal blobs
 swarmsim/planning.py      costmap, Dijkstra, frontier clusters, goal scoring, path shortcutting
 swarmsim/control.py       path follower with braking
 swarmsim/agent.py         one drone: sense -> map -> plan -> act, reporting, failure handling
@@ -107,7 +133,6 @@ swarmsim/render.py        summary plot and video
 
 - 2D at a fixed altitude: no flying over rubble, no multiple floors.
 - Heading is assumed known; only x and y drift.
-- Victim detections carry the true victim id; a real system would have to cluster detections.
 - Radio bandwidth is counted but not limited.
 - Crashes are rare but not zero in the hardest settings (about 2 per mission with doubled drift
   or with 2 drones lost and no report trips); the braking layer only sees what the latest scan

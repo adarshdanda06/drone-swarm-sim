@@ -109,6 +109,10 @@ def main():
           for lab, tag in (("exact position", ""), ("drift, no scan matching", "-drift-nomatch"),
                            ("drift + scan matching", "-drift"), ("2x drift + scan matching", "-drift-bias0.15"))]
          + [("4 drones, radio + report, 2x drift + matching", "batch-d4-radio-report-drift-bias0.15")]),
+        ("Relay drones vs report trips (radio, 12 dB per wall)",
+         [("4 explorers", "relay-4e-0r"), ("4 explorers + report trips", "relay-4e-0r-report"),
+          ("5 explorers + report trips", "relay-5e-0r-report"), ("4 explorers + 1 relay", "relay-4e-1r"),
+          ("4 explorers + 2 relays", "relay-4e-2r")]),
         ("Single-drone search target ablation (16 worlds)",
          [("lidar map frontiers", "batch-d1-m1-lidaronly"), ("thermal-sweep frontiers", "batch-d1-m1-thermal")]),
     ]
@@ -120,6 +124,30 @@ def main():
             lines += [f"## {title}", "", DRIFT_HEAD] + [drift_row(n, r) for n, r in present] + [""]
         else:
             lines += [f"## {title}", "", HEAD] + [row(n, r) for n, r in present] + [""]
+    batt = [(e, R.get(f"batch-d4-perfect-batt{e}"), R.get(f"batch-d4-perfect-batt{e}-nosafe-noswap")) for e in (120, 180, 300)]
+    if any(b for _, b, _ in batt):
+        lines += ["## Battery limits (4 drones, perfect radio, 8 worlds)", "",
+                  "With the rule, a drone turns back while the trip home still fits in its pack, gets a fresh pack at the entry (45 s) and relaunches. Without it, drones fly until empty.", "",
+                  "| Pack | Coverage, with rule | Drones lost, with rule | Trips home | Coverage, no rule | Drones lost, no rule |",
+                  "|---|---|---|---|---|---|"]
+        for e, a, b in batt:
+            ga = lambda k: a["summary"][k]["mean"] if a else None
+            gb = lambda k: b["summary"][k]["mean"] if b else None
+            f1 = lambda v: f"{v:.1f}" if v is not None else "n/a"
+            lines.append(f"| {e} s | {fmt(ga('final_coverage'), True)} | {f1(ga('battery_deaths'))} of 4 | "
+                         f"{f1(ga('battery_returns'))} | {fmt(gb('final_coverage'), True)} | {f1(gb('battery_deaths'))} of 4 |")
+        lines.append("")
+    rep = [(lab, R.get(k)) for lab, k in (("every warm blob counts (1 view, no score check)", "batch-d4-radio-hits1-th0"),
+                                          ("3 views, no score check", "batch-d4-radio-hits3-th0"),
+                                          ("3 views + person score above 0.55 (default)", "batch-d4-radio-hits3-th0.55"))]
+    if any(r for _, r in rep):
+        lines += ["## Victim reports without ground-truth ids (4 drones, radio, 8 worlds, 4 warm decoys per world)", "",
+                  "| Confirmation rule | Recall at base | Precision at base | False reports per mission |", "|---|---|---|---|"]
+        for lab, r in rep:
+            if r:
+                g = lambda k: r["summary"][k]["mean"]
+                lines.append(f"| {lab} | {fmt(g('base_reports_recall'), True)} | {fmt(g('base_reports_precision'), True)} | {g('base_false_reports'):.2f} |")
+        lines.append("")
     if any(k.startswith("alloc-") for k in R):
         lines += ["## Task allocation (24 worlds, perfect radio): time to 90% coverage, mean +- standard error", "",
                   ALLOC_HEAD]
@@ -154,7 +182,8 @@ def main():
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
     for lab, k in (("perfect radio", "batch-d4-perfect"), ("radio, explore only", "batch-d4-radio"),
                    ("radio + report trips", "batch-d4-radio-report"), ("no radio + report trips", "batch-d4-none-report"),
-                   ("radio, 2 failures + report trips", "batch-d4-radio-report-fail2")):
+                   ("radio, 2 failures + report trips", "batch-d4-radio-report-fail2"),
+                   ("radio + 2 relay drones", "relay-4e-2r")):
         if k in R:
             ts, y = mean_curve(R[k]["rows"], "base_coverage")
             if ts is not None:

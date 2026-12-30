@@ -31,30 +31,30 @@ Each row is the mean over 8 seeded worlds (collapse 0.5, 10-minute limit) unless
 | Setup | Coverage | Base map | Victims found | Victims at base | 90% coverage | Base 90% | Report delay | Crashes | Radio |
 |---|---|---|---|---|---|---|---|---|---|
 | perfect radio | 99.1% | 99.1% | 95.3% | 95.3% | 117 s (8/8) | 117 s | 0 s | 0 | 30 MB |
-| radio, explore only | 99.2% | 99.2% | 95.3% | 95.3% | 119 s (8/8) | 177 s | 24 s | 0 | 14 MB |
-| radio + fly back to report | 99.2% | 99.2% | 96.9% | 96.9% | 146 s (8/8) | 191 s | 14 s | 0 | 19 MB |
-| no radio, fly back to report | 97.9% | 91.9% | 95.3% | 90.6% | 452 s (8/8) | 486 s | 61 s | 0 | 0 MB |
+| radio, explore only | 99.2% | 99.2% | 96.9% | 96.9% | 107 s (8/8) | 175 s | 37 s | 0 | 15 MB |
+| radio + fly back to report | 99.2% | 99.2% | 96.9% | 96.9% | 121 s (8/8) | 145 s | 16 s | 0 | 18 MB |
+| no radio, fly back to report | 97.3% | 90.0% | 95.3% | 87.5% | 458 s (8/8) | 485 s | 59 s | 0 | 0 MB |
 
 ## Drone failures (4 drones, radio)
 
 | Setup | Coverage | Base map | Victims found | Victims at base | 90% coverage | Base 90% | Report delay | Crashes | Radio |
 |---|---|---|---|---|---|---|---|---|---|
-| no failures | 99.2% | 99.2% | 96.9% | 96.9% | 146 s (8/8) | 191 s | 14 s | 0 | 19 MB |
-| 1 fails, explore only | 99.2% | 99.2% | 92.2% | 92.2% | 129 s (8/8) | 231 s | 51 s | 0 | 10 MB |
-| 1 fails + report trips | 99.2% | 99.2% | 93.8% | 93.8% | 174 s (8/8) | 223 s | 18 s | 0 | 12 MB |
-| 2 fail, explore only | 97.5% | 97.4% | 96.9% | 96.9% | 149 s (7/8) | 263 s | 47 s | 2.375 | 6 MB |
-| 2 fail + report trips | 99.2% | 99.2% | 96.9% | 96.9% | 189 s (8/8) | 237 s | 22 s | 0 | 8 MB |
+| no failures | 99.2% | 99.2% | 96.9% | 96.9% | 121 s (8/8) | 145 s | 16 s | 0 | 18 MB |
+| 1 fails, explore only | 99.2% | 99.2% | 93.8% | 93.8% | 145 s (8/8) | 239 s | 41 s | 0 | 10 MB |
+| 1 fails + report trips | 99.2% | 99.2% | 93.8% | 93.8% | 154 s (8/8) | 189 s | 21 s | 0 | 13 MB |
+| 2 fail, explore only | 99.1% | 99.1% | 95.3% | 95.3% | 120 s (8/8) | 255 s | 76 s | 0 | 7 MB |
+| 2 fail + report trips | 99.1% | 99.1% | 95.3% | 95.3% | 212 s (8/8) | 287 s | 28 s | 0 | 8 MB |
 
 ## Radio harshness, loss per wall (4 drones)
 
 | Setup | Coverage | Base map | Victims found | Victims at base | 90% coverage | Base 90% | Report delay | Crashes | Radio |
 |---|---|---|---|---|---|---|---|---|---|
-| 8 dB/wall | 99.2% | 99.2% | 93.8% | 93.8% | 106 s (8/8) | 156 s | 15 s | 0 | 14 MB |
-| 8 dB/wall, report | 99.2% | 99.2% | 95.3% | 95.3% | 113 s (8/8) | 139 s | 12 s | 0 | 19 MB |
-| 12 dB/wall | 99.2% | 99.2% | 95.3% | 95.3% | 119 s (8/8) | 177 s | 24 s | 0 | 14 MB |
-| 12 dB/wall, report | 99.2% | 99.2% | 96.9% | 96.9% | 146 s (8/8) | 191 s | 14 s | 0 | 19 MB |
-| 16 dB/wall | 99.2% | 99.2% | 95.3% | 95.3% | 112 s (8/8) | 185 s | 42 s | 0 | 13 MB |
-| 16 dB/wall, report | 99.2% | 99.2% | 93.8% | 93.8% | 138 s (8/8) | 177 s | 19 s | 0 | 16 MB |
+| 8 dB/wall | 99.2% | 99.2% | 95.3% | 95.3% | 109 s (8/8) | 162 s | 22 s | 1 | 16 MB |
+| 8 dB/wall, report | 99.1% | 99.1% | 95.3% | 95.3% | 114 s (8/8) | 141 s | 11 s | 0 | 20 MB |
+| 12 dB/wall | 99.2% | 99.2% | 96.9% | 96.9% | 107 s (8/8) | 175 s | 37 s | 0 | 15 MB |
+| 12 dB/wall, report | 99.2% | 99.2% | 96.9% | 96.9% | 121 s (8/8) | 145 s | 16 s | 0 | 18 MB |
+| 16 dB/wall | 99.2% | 99.2% | 96.9% | 96.9% | 105 s (8/8) | 205 s | 54 s | 0 | 13 MB |
+| 16 dB/wall, report | 99.2% | 99.2% | 93.8% | 93.8% | 134 s (8/8) | 179 s | 20 s | 0 | 17 MB |
 
 ## Position drift (perfect radio unless noted)
 
@@ -67,7 +67,17 @@ Each row is the mean over 8 seeded worlds (collapse 0.5, 10-minute limit) unless
 | 4 drones, drift, no scan matching | 65.4% | 82.8% | 5.89 / 20.02 m | 75.2% | 2.59 m | 26.125 |
 | 4 drones, drift + scan matching | 98.8% | 92.2% | 0.03 / 0.10 m | 1.9% | 0.18 m | 0.125 |
 | 4 drones, 2x drift + scan matching | 98.7% | 96.9% | 0.04 / 0.13 m | 3.7% | 0.20 m | 2 |
-| 4 drones, radio + report, 2x drift + matching | 98.8% | 93.8% | 0.03 / 0.11 m | 3.2% | 0.18 m | 0.125 |
+| 4 drones, radio + report, 2x drift + matching | 98.7% | 95.3% | 0.04 / 0.13 m | 3.6% | 0.21 m | 0.625 |
+
+## Relay drones vs report trips (radio, 12 dB per wall)
+
+| Setup | Coverage | Base map | Victims found | Victims at base | 90% coverage | Base 90% | Report delay | Crashes | Radio |
+|---|---|---|---|---|---|---|---|---|---|
+| 4 explorers | 99.2% | 99.2% | 96.9% | 96.9% | 107 s (8/8) | 175 s | 37 s | 0 | 15 MB |
+| 4 explorers + report trips | 99.2% | 99.2% | 96.9% | 96.9% | 121 s (8/8) | 145 s | 16 s | 0 | 18 MB |
+| 5 explorers + report trips | 99.2% | 99.2% | 98.4% | 98.4% | 134 s (8/8) | 157 s | 12 s | 0 | 30 MB |
+| 4 explorers + 1 relay | 99.2% | 99.2% | 95.3% | 95.3% | 124 s (8/8) | 169 s | 14 s | 0.125 | 29 MB |
+| 4 explorers + 2 relays | 99.2% | 99.2% | 96.9% | 96.9% | 113 s (8/8) | 129 s | 8 s | 0.25 | 47 MB |
 
 ## Single-drone search target ablation (16 worlds)
 
@@ -75,6 +85,24 @@ Each row is the mean over 8 seeded worlds (collapse 0.5, 10-minute limit) unless
 |---|---|---|---|---|---|---|---|---|---|
 | lidar map frontiers | 91.1% | n/a | 82.8% | n/a | 271 s (13/16) | n/a | n/a | 0 | n/a |
 | thermal-sweep frontiers | 98.6% | n/a | 93.8% | n/a | 320 s (16/16) | n/a | n/a | 0 | n/a |
+
+## Battery limits (4 drones, perfect radio, 8 worlds)
+
+With the rule, a drone turns back while the trip home still fits in its pack, gets a fresh pack at the entry (45 s) and relaunches. Without it, drones fly until empty.
+
+| Pack | Coverage, with rule | Drones lost, with rule | Trips home | Coverage, no rule | Drones lost, no rule |
+|---|---|---|---|---|---|
+| 120 s | 76.5% | 0.0 of 4 | 19.9 | 88.0% | 4.0 of 4 |
+| 180 s | 93.7% | 0.0 of 4 | 11.9 | 98.7% | 4.0 of 4 |
+| 300 s | 99.2% | 0.0 of 4 | 3.9 | 99.1% | 1.6 of 4 |
+
+## Victim reports without ground-truth ids (4 drones, radio, 8 worlds, 4 warm decoys per world)
+
+| Confirmation rule | Recall at base | Precision at base | False reports per mission |
+|---|---|---|---|
+| every warm blob counts (1 view, no score check) | 92.2% | 65.6% | 3.88 |
+| 3 views, no score check | 92.2% | 65.6% | 3.88 |
+| 3 views + person score above 0.55 (default) | 92.2% | 91.3% | 0.75 |
 
 ## Task allocation (24 worlds, perfect radio): time to 90% coverage, mean +- standard error
 

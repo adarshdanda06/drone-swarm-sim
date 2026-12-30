@@ -1,0 +1,161 @@
+{
+  "final_coverage": {
+    "mean": 0.991,
+    "n": 8,
+    "sem": 0.001
+  },
+  "final_searched": {
+    "mean": 0.989,
+    "n": 8,
+    "sem": 0.001
+  },
+  "final_base_coverage": {
+    "mean": 0.991,
+    "n": 8,
+    "sem": 0.001
+  },
+  "victims_found": {
+    "mean": 7.625,
+    "n": 8,
+    "sem": 0.183
+  },
+  "victims_at_base": {
+    "mean": 7.625,
+    "n": 8,
+    "sem": 0.183
+  },
+  "t_cov50": {
+    "mean": 40.912,
+    "n": 8,
+    "sem": 3.827
+  },
+  "t_cov90": {
+    "mean": 212.137,
+    "n": 8,
+    "sem": 40.559
+  },
+  "t_base90": {
+    "mean": 286.762,
+    "n": 8,
+    "sem": 51.785
+  },
+  "t_all_victims": {
+    "mean": 212.6,
+    "n": 5,
+    "sem": 42.651
+  },
+  "t_all_at_base": {
+    "mean": 263.0,
+    "n": 5,
+    "sem": 48.673
+  },
+  "collisions": {
+    "mean": 0,
+    "n": 8,
+    "sem": 0.0
+  },
+  "drone_conflict_steps": {
+    "mean": 191,
+    "n": 8,
+    "sem": 66.556
+  },
+  "distance_m": {
+    "mean": 786.675,
+    "n": 8,
+    "sem": 50.291
+  },
+  "radio_kB": {
+    "mean": 8401.888,
+    "n": 8,
+    "sem": 440.905
+  },
+  "report_trips": {
+    "mean": 7.25,
+    "n": 8,
+    "sem": 1.065
+  },
+  "mean_links": {
+    "mean": 1.47,
+    "n": 8,
+    "sem": 0.086
+  },
+  "victim_delivery_delay": {
+    "mean": 28.312,
+    "n": 8,
+    "sem": 6.324
+  },
+  "battery_returns": {
+    "mean": 0,
+    "n": 8,
+    "sem": 0.0
+  },
+  "relaunches": {
+    "mean": 0,
+    "n": 8,
+    "sem": 0.0
+  },
+  "battery_deaths": {
+    "mean": 0,
+    "n": 8,
+    "sem": 0.0
+  },
+  "reports_recall": {
+    "mean": 0.906,
+    "n": 8,
+    "sem": 0.02
+  },
+  "reports_precision": {
+    "mean": 0.943,
+    "n": 8,
+    "sem": 0.03
+  },
+  "base_reports_recall": {
+    "mean": 0.906,
+    "n": 8,
+    "sem": 0.02
+  },
+  "base_reports_precision": {
+    "mean": 0.943,
+    "n": 8,
+    "sem": 0.03
+  },
+  "base_false_reports": {
+    "mean": 0.5,
+    "n": 8,
+    "sem": 0.267
+  },
+  "pose_err_mean": {
+    "mean": 0.0,
+    "n": 8,
+    "sem": 0.0
+  },
+  "pose_err_max": {
+    "mean": 0.0,
+    "n": 8,
+    "sem": 0.0
+  },
+  "map_false_occ": {
+    "mean": 0.001,
+    "n": 8,
+    "sem": 0.0
+  },
+  "victim_loc_err": {
+    "mean": 0.178,
+    "n": 8,
+    "sem": 0.017
+  },
+  "sim_time": {
+    "mean": 477.525,
+    "n": 8,
+    "sem": 29.848
+  },
+  "wall_time_s": {
+    "mean": 34.959,
+    "n": 8,
+    "sem": 2.891
+  },
+  "config": "batch-d4-radio-report-fail2",
+  "victim_recall": 0.953,
+  "recall_at_base": 0.953,
+  "landed_rate": 0.875
+}

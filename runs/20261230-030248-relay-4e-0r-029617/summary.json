@@ -1,0 +1,161 @@
+{
+  "final_coverage": {
+    "mean": 0.992,
+    "n": 8,
+    "sem": 0.001
+  },
+  "final_searched": {
+    "mean": 0.991,
+    "n": 8,
+    "sem": 0.001
+  },
+  "final_base_coverage": {
+    "mean": 0.992,
+    "n": 8,
+    "sem": 0.001
+  },
+  "victims_found": {
+    "mean": 7.75,
+    "n": 8,
+    "sem": 0.164
+  },
+  "victims_at_base": {
+    "mean": 7.75,
+    "n": 8,
+    "sem": 0.164
+  },
+  "t_cov50": {
+    "mean": 40.912,
+    "n": 8,
+    "sem": 3.827
+  },
+  "t_cov90": {
+    "mean": 106.675,
+    "n": 8,
+    "sem": 7.438
+  },
+  "t_base90": {
+    "mean": 174.894,
+    "n": 8,
+    "sem": 17.189
+  },
+  "t_all_victims": {
+    "mean": 119.683,
+    "n": 6,
+    "sem": 14.476
+  },
+  "t_all_at_base": {
+    "mean": 196.667,
+    "n": 6,
+    "sem": 17.301
+  },
+  "collisions": {
+    "mean": 0,
+    "n": 8,
+    "sem": 0.0
+  },
+  "drone_conflict_steps": {
+    "mean": 348.75,
+    "n": 8,
+    "sem": 66.358
+  },
+  "distance_m": {
+    "mean": 735.722,
+    "n": 8,
+    "sem": 38.035
+  },
+  "radio_kB": {
+    "mean": 14992.5,
+    "n": 8,
+    "sem": 737.367
+  },
+  "report_trips": {
+    "mean": 0,
+    "n": 8,
+    "sem": 0.0
+  },
+  "mean_links": {
+    "mean": 4.249,
+    "n": 8,
+    "sem": 0.2
+  },
+  "victim_delivery_delay": {
+    "mean": 36.862,
+    "n": 8,
+    "sem": 8.939
+  },
+  "battery_returns": {
+    "mean": 0,
+    "n": 8,
+    "sem": 0.0
+  },
+  "relaunches": {
+    "mean": 0,
+    "n": 8,
+    "sem": 0.0
+  },
+  "battery_deaths": {
+    "mean": 0,
+    "n": 8,
+    "sem": 0.0
+  },
+  "reports_recall": {
+    "mean": 0.922,
+    "n": 8,
+    "sem": 0.023
+  },
+  "reports_precision": {
+    "mean": 0.913,
+    "n": 8,
+    "sem": 0.028
+  },
+  "base_reports_recall": {
+    "mean": 0.922,
+    "n": 8,
+    "sem": 0.023
+  },
+  "base_reports_precision": {
+    "mean": 0.913,
+    "n": 8,
+    "sem": 0.028
+  },
+  "base_false_reports": {
+    "mean": 0.75,
+    "n": 8,
+    "sem": 0.25
+  },
+  "pose_err_mean": {
+    "mean": 0.0,
+    "n": 8,
+    "sem": 0.0
+  },
+  "pose_err_max": {
+    "mean": 0.0,
+    "n": 8,
+    "sem": 0.0
+  },
+  "map_false_occ": {
+    "mean": 0.001,
+    "n": 8,
+    "sem": 0.0
+  },
+  "victim_loc_err": {
+    "mean": 0.197,
+    "n": 8,
+    "sem": 0.019
+  },
+  "sim_time": {
+    "mean": 286.819,
+    "n": 8,
+    "sem": 16.817
+  },
+  "wall_time_s": {
+    "mean": 34.546,
+    "n": 8,
+    "sem": 2.456
+  },
+  "config": "relay-4e-0r",
+  "victim_recall": 0.969,
+  "recall_at_base": 0.969,
+  "landed_rate": 1.0
+}
