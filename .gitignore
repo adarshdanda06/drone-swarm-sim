@@ -4,6 +4,7 @@ __pycache__/
 venv/
 .ipynb_checkpoints/
 .DS_Store
+.pytest_cache/
 # large binaries stay out of git
 *.pkl
 *.pt
@@ -11,4 +12,5 @@ venv/
 *.npz
 *.zip
 *.ckpt
-runs/**/sft.jsonl
+# scratch runs from tuning
+runs/dev-tuning/

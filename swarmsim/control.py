@@ -19,7 +19,7 @@ class ControlConfig:
     body_radius: float = 0.2
     stop_margin: float = 0.1      # meters kept clear in front of the body
     creep_speed: float = 0.15     # always allowed while the body itself is clear
-    repel_dist: float = 0.45      # push away from anything this close (center to point)
+    repel_dist: float = 0.32      # emergency push away from anything this close (center to point)
     slow_dist: float = 0.8        # cap speed when anything is closer than this (center to point)
     repel_gain: float = 2.0
     goal_tol: float = 0.3
@@ -83,7 +83,7 @@ class PathFollower:
             rel = scan_pts - pos[None]
             along = rel @ dirn
             lateral = np.abs(rel @ np.array([-dirn[1], dirn[0]]))
-            ahead = (along > 0) & (lateral < c.body_radius + 0.05)   # points the body would sweep
+            ahead = (along > 0) & (lateral < c.body_radius + 0.02)   # points the body would sweep
             if ahead.any():
                 gap = along[ahead].min() - c.body_radius - c.stop_margin
                 v_stop = np.sqrt(2 * c.a_brake * max(gap, 0.0))

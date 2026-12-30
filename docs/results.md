@@ -1,0 +1,77 @@
+# Results
+
+Each row is the mean over 8 seeded worlds (collapse 0.5, 10-minute limit) unless noted.
+'Base' is what the responders at the entry actually received over the radio.
+
+## Team size (perfect radio, shared maps + shared goals)
+
+| Setup | Coverage | Base map | Victims found | Victims at base | 90% coverage | Base 90% | Report delay | Crashes | Radio |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 drone | 98.5% | 98.5% | 93.8% | 93.8% | 320 s (8/8) | 320 s | 0 s | 0 | 4 MB |
+| 2 drones | 99.2% | 99.2% | 95.3% | 95.3% | 146 s (8/8) | 146 s | 0 s | 0.125 | 9 MB |
+| 4 drones | 99.1% | 99.1% | 95.3% | 95.3% | 117 s (8/8) | 117 s | 0 s | 0 | 30 MB |
+| 6 drones | 99.2% | 99.2% | 95.3% | 95.3% | 108 s (8/8) | 108 s | 0 s | 0 | 61 MB |
+
+## Coordination ablation (perfect radio)
+
+| Setup | Coverage | Base map | Victims found | Victims at base | 90% coverage | Base 90% | Report delay | Crashes | Radio |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 drones, independent, no radio | 99.2% | 12.0% | 96.9% | 0.0% | 235 s (8/8) | n/a | n/a | 0 | 0 MB |
+| 2 drones, shared maps only | 99.1% | 99.1% | 98.4% | 98.4% | 196 s (8/8) | 196 s | 0 s | 0 | 10 MB |
+| 2 drones, shared maps + goals | 99.2% | 99.2% | 95.3% | 95.3% | 146 s (8/8) | 146 s | 0 s | 0.125 | 9 MB |
+| 4 drones, independent, no radio | 99.2% | 30.0% | 98.4% | 23.4% | 176 s (8/8) | 407 s | 223 s | 0 | 0 MB |
+| 4 drones, shared maps only | 99.2% | 99.2% | 98.4% | 98.4% | 107 s (8/8) | 107 s | 0 s | 0 | 31 MB |
+| 4 drones, shared maps + goals | 99.1% | 99.1% | 95.3% | 95.3% | 117 s (8/8) | 117 s | 0 s | 0 | 30 MB |
+| 6 drones, independent, no radio | 99.3% | 30.3% | 98.4% | 23.4% | 148 s (8/8) | 310 s | 217 s | 0 | 0 MB |
+| 6 drones, shared maps only | 99.2% | 99.2% | 98.4% | 98.4% | 98 s (8/8) | 98 s | 0 s | 0 | 65 MB |
+| 6 drones, shared maps + goals | 99.2% | 99.2% | 95.3% | 95.3% | 108 s (8/8) | 108 s | 0 s | 0 | 61 MB |
+
+## Realistic radio through rubble (4 drones)
+
+| Setup | Coverage | Base map | Victims found | Victims at base | 90% coverage | Base 90% | Report delay | Crashes | Radio |
+|---|---|---|---|---|---|---|---|---|---|
+| perfect radio | 99.1% | 99.1% | 95.3% | 95.3% | 117 s (8/8) | 117 s | 0 s | 0 | 30 MB |
+| radio, explore only | 99.2% | 99.2% | 95.3% | 95.3% | 119 s (8/8) | 177 s | 24 s | 0 | 14 MB |
+| radio + fly back to report | 99.2% | 99.2% | 96.9% | 96.9% | 146 s (8/8) | 191 s | 14 s | 0 | 19 MB |
+| no radio, fly back to report | 97.9% | 91.9% | 95.3% | 90.6% | 452 s (8/8) | 486 s | 61 s | 0 | 0 MB |
+
+## Drone failures (4 drones, radio)
+
+| Setup | Coverage | Base map | Victims found | Victims at base | 90% coverage | Base 90% | Report delay | Crashes | Radio |
+|---|---|---|---|---|---|---|---|---|---|
+| no failures | 99.2% | 99.2% | 96.9% | 96.9% | 146 s (8/8) | 191 s | 14 s | 0 | 19 MB |
+| 1 fails, explore only | 99.2% | 99.2% | 92.2% | 92.2% | 129 s (8/8) | 231 s | 51 s | 0 | 10 MB |
+| 1 fails + report trips | 99.2% | 99.2% | 93.8% | 93.8% | 174 s (8/8) | 223 s | 18 s | 0 | 12 MB |
+| 2 fail, explore only | 97.5% | 97.4% | 96.9% | 96.9% | 149 s (7/8) | 263 s | 47 s | 2.375 | 6 MB |
+| 2 fail + report trips | 99.2% | 99.2% | 96.9% | 96.9% | 189 s (8/8) | 237 s | 22 s | 0 | 8 MB |
+
+## Radio harshness, loss per wall (4 drones)
+
+| Setup | Coverage | Base map | Victims found | Victims at base | 90% coverage | Base 90% | Report delay | Crashes | Radio |
+|---|---|---|---|---|---|---|---|---|---|
+| 8 dB/wall | 99.2% | 99.2% | 93.8% | 93.8% | 106 s (8/8) | 156 s | 15 s | 0 | 14 MB |
+| 8 dB/wall, report | 99.2% | 99.2% | 95.3% | 95.3% | 113 s (8/8) | 139 s | 12 s | 0 | 19 MB |
+| 12 dB/wall | 99.2% | 99.2% | 95.3% | 95.3% | 119 s (8/8) | 177 s | 24 s | 0 | 14 MB |
+| 12 dB/wall, report | 99.2% | 99.2% | 96.9% | 96.9% | 146 s (8/8) | 191 s | 14 s | 0 | 19 MB |
+| 16 dB/wall | 99.2% | 99.2% | 95.3% | 95.3% | 112 s (8/8) | 185 s | 42 s | 0 | 13 MB |
+| 16 dB/wall, report | 99.2% | 99.2% | 93.8% | 93.8% | 138 s (8/8) | 177 s | 19 s | 0 | 16 MB |
+
+## Position drift (perfect radio unless noted)
+
+| Setup | Coverage | Victims found | Position error (mean / max) | False walls in map | Victim position error | Crashes |
+|---|---|---|---|---|---|---|
+| 1 drone, exact position | 98.5% | 93.8% | 0.00 / 0.00 m | n/a | 0.00 m | 0 |
+| 1 drone, drift, no scan matching | 52.9% | 73.4% | 7.66 / 16.72 m | 79.6% | 3.35 m | 0.125 |
+| 1 drone, drift + scan matching | 96.7% | 93.8% | 0.03 / 0.12 m | 3.0% | 0.17 m | 0 |
+| 4 drones, exact position | 99.1% | 95.3% | 0.00 / 0.00 m | n/a | 0.00 m | 0 |
+| 4 drones, drift, no scan matching | 65.4% | 82.8% | 5.89 / 20.02 m | 75.2% | 2.59 m | 26.125 |
+| 4 drones, drift + scan matching | 98.8% | 92.2% | 0.03 / 0.10 m | 1.9% | 0.18 m | 0.125 |
+| 4 drones, 2x drift + scan matching | 98.7% | 96.9% | 0.04 / 0.13 m | 3.7% | 0.20 m | 2 |
+| 4 drones, radio + report, 2x drift + matching | 98.8% | 93.8% | 0.03 / 0.11 m | 3.2% | 0.18 m | 0.125 |
+
+## Single-drone search target ablation (16 worlds)
+
+| Setup | Coverage | Base map | Victims found | Victims at base | 90% coverage | Base 90% | Report delay | Crashes | Radio |
+|---|---|---|---|---|---|---|---|---|---|
+| lidar map frontiers | 91.1% | n/a | 82.8% | n/a | 271 s (13/16) | n/a | n/a | 0 | n/a |
+| thermal-sweep frontiers | 98.6% | n/a | 93.8% | n/a | 320 s (16/16) | n/a | n/a | 0 | n/a |

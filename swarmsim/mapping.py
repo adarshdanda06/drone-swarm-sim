@@ -33,7 +33,7 @@ class OccupancyMap:
         keep = ts[:, None] < (ranges[None, :] - step)
         pts = pos[None, None] + ts[:, None, None] * dirs[None]
         free_idx = self._flat(pts[keep])
-        end = pos[None] + (ranges[hit] + step * 0.5)[:, None] * dirs[hit]
+        end = pos[None] + (ranges[hit] + 0.01)[:, None] * dirs[hit]   # just past the surface, not through thin debris
         occ_idx = self._flat(end)
         free_idx = np.setdiff1d(np.unique(free_idx), occ_idx)
         occ_idx = np.unique(occ_idx)
@@ -41,6 +41,16 @@ class OccupancyMap:
         flat[free_idx] = np.clip(flat[free_idx] + self.L_FREE, self.L_MIN, self.L_MAX)
         flat[occ_idx] = np.clip(flat[occ_idx] + self.L_OCC, self.L_MIN, self.L_MAX)
         return np.concatenate([free_idx, occ_idx])
+
+    def ray_cells(self, pos, angles, ranges, max_r):
+        """Flat indices of cells the beams pass through within max_r (used for the search layer)."""
+        step = self.res * 0.5
+        r = np.minimum(ranges, max_r)
+        ts = np.arange(0.0, max_r + 1e-9, step)
+        dirs = np.stack([np.cos(angles), np.sin(angles)], axis=1)
+        keep = ts[:, None] < r[None, :]
+        pts = pos[None, None] + ts[:, None, None] * dirs[None]
+        return np.unique(self._flat(pts[keep]))
 
     def _flat(self, xy):
         H, W = self.lo.shape

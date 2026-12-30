@@ -1,24 +1,112 @@
-# Drone swarm search of collapsed buildings (simulation only)
+# Drone swarm search for collapsed buildings (simulation)
 
-A small, readable simulator where quadrotor drones explore a rubble-filled building,
-map it, and find victims. Plain Python, NumPy and SciPy, so it runs on a laptop CPU.
-No real drones.
+A team of small quadrotors flies into a collapsed building, maps it, and hunts for survivors with
+thermal cameras. They share maps over a radio that concrete rubble keeps cutting, pass data
+along through each other, fly back to report when they've been out of contact too long, keep
+going when teammates fail, and correct their own position drift by matching lidar scans
+against the shared map. Everything runs in a small Python simulator built for this project, on
+a laptop CPU, so the whole pipeline is readable end to end and 100-mission benchmarks take minutes.
 
-## What's inside
-- `swarmsim/world.py` rubble building generator with ground truth and victims
-- `swarmsim/dynamics.py` planar quadrotor motion model at fixed altitude
-- `swarmsim/sensors.py` 2D lidar and a line-of-sight thermal victim detector
-- `swarmsim/mapping.py` log-odds occupancy grid each drone builds
-- `swarmsim/planning.py` frontier detection, goal choice, shortest paths
-- `swarmsim/control.py` path following with a braking safety layer
-- `swarmsim/agent.py` one drone: sense, map, plan, act
-- `swarmsim/sim.py` runs an episode and records metrics
-- `swarmsim/render.py` summary plot and MP4 of an episode
-- `runs/` every run's config, metrics, time series and plot; `runs/index.jsonl` lists them
+![4 drones, lossy radio, one drone fails](docs/demo_team.png)
 
-## Run
-    pip install numpy scipy matplotlib imageio imageio-ffmpeg
-    python scripts/run_single.py --seed 0 --collapse 0.5 --video
+## Headline results (8 seeded worlds per row, 10-minute missions)
 
-## Status
-Milestone 1 (one drone, one world) is in progress. Multi-drone coordination comes next.
+- **Team size:** 4 drones reach 90% coverage in **117 s vs 320 s** for one drone (2.7x), with zero crashes.
+- **Search, not just mapping:** steering exploration by what the thermal camera has swept, not
+  by what the lidar has mapped, raises victims found from **83% to 94%** for a single drone.
+- **Lossy radio:** with 12 dB lost per wall crossed, a "fly back to report" rule cuts the delay
+  before the responders hear about a victim from **24 s to 14 s** (and from 51 s to 18 s after a drone fails).
+- **Failures:** with **2 of 4 drones lost** mid-mission, the team still covers 99% and reports 97% of victims.
+- **Position drift:** without correction, odometry drift wrecks the map (**~80% of mapped walls
+  are false**, coverage falls to 53% for one drone and a 4-drone team averages 26 crashes a mission).
+  Scan matching keeps position error around **3 cm** and coverage back at 97 to 99%.
+
+Full tables: [docs/results.md](docs/results.md). Plots: [team size](docs/team_size.png), [radio](docs/comms.png).
+
+## Why a custom simulator
+
+Gazebo/PX4 or Isaac Sim give better physics and rendering, but need a GPU or a heavy ROS install
+and make large benchmarks slow. The questions here are about planning, map sharing and
+coordination under bad comms, so a fast 2D sim with honest sensor, motion and radio models is
+the better tool. A 4-drone, 10-minute mission runs in under a minute of wall time.
+
+## What's modeled
+
+| Part | Model |
+|---|---|
+| World | 40 m x 30 m building, rooms from a binary space partition, doors, then a "collapse" step: wall breaches, rubble piles, buried doorways, scattered debris. Victims hidden near rubble. Seeded and reproducible. |
+| Drone | Fixed-altitude quadrotor outer loop: first-order attitude lag, drag, gusts, 1.5 m/s and 3 m/s^2 limits, 0.2 m body radius, real collision checks. |
+| Lidar | 180-beam 2D lidar, 6 m range, 2 cm noise, 2% dropped beams. |
+| Thermal camera | 4 m range, needs line of sight, detection chance falls with distance, noisy position. |
+| Map | Log-odds occupancy grid (0.2 m cells) plus a "swept by the thermal camera" layer. |
+| Planner | Frontier exploration: Dijkstra over a costmap that prefers mid-corridor paths, frontier clusters scored by unswept area x exp(-0.12 x path cost), goal hysteresis, failure blacklisting. |
+| Control | Pure-pursuit path following with a braking layer from the latest scan; lower id has right of way between drones. |
+| Map sharing | Each drone writes only its own layer; layers are cut into 2 m blocks with owner-issued version numbers and synced by anti-entropy gossip, so data can arrive late, twice or relayed and still merge correctly (a CRDT-style design). |
+| Radio | Log-distance path loss plus a fixed loss per wall crossed, packet drops near the edge of the link budget, a base station at the entry, multi-hop relaying through teammates. |
+| Failures | Drones can die at any time; teammates notice through missing heartbeats, the dead drone's goals expire, and its unexplored area is picked up again. |
+| Localization | Odometry with a wandering velocity bias; correlative scan matching against the fused team map. |
+
+## Milestones
+
+1. **Single drone (done):** world, sensors, mapping, frontier exploration, metrics, video.
+2. **Team with perfect radio (done):** map merging, goal sharing, 1/2/4/6-drone comparison and a coordination ablation.
+3. **Bad radio and failures (done):** wall-attenuated radio, gossip relaying, fly-back-to-report, failure recovery.
+4. **Position drift (done):** odometry drift and scan matching, alone and with the lossy radio.
+5. **Benchmarks and write-up (done):** every result above comes from `scripts/*_sweep.sh` and `scripts/report.py`.
+
+## Findings worth talking about
+
+- **Mapping is not searching.** The lidar sees 6 m but the thermal camera only 4 m, so a
+  lidar-driven explorer looks into a room from the doorway, calls it mapped, and leaves. Making
+  frontiers come from the thermal-sweep layer found 11 percentage points more victims.
+- **Goal sharing helps small teams, not big ones.** With 2 drones, sharing goals as well as maps cut
+  time to 90% coverage from 196 s to 146 s. With 4, sharing maps alone already spreads the
+  drones out, and the claim penalty sends them on slightly longer trips (107 s vs 117 s, within noise).
+- **Reporting has a price.** Fly-back-to-report gets victims to the responders sooner, but
+  every trip back costs exploration time (90% coverage at 146 s instead of 119 s).
+- **Bugs that taught something** (each was a real failure in testing): lidar pinholes that broke
+  corridors; distance transforms that overstate clearance by half a cell (fixing it took crashes
+  from ~1 per run to 0); map noise sealing a drone inside a crack (cells it has flown through are
+  now always allowed); two drones deadlocked nose to nose (fixed with right of way by id).
+
+## Running it
+
+```
+pip install -r requirements.txt               # numpy, scipy, matplotlib, pytest; ffmpeg for MP4
+python -m pytest -q tests                     # unit tests (~1 s)
+python scripts/run_single.py --seed 1 --video # one drone, one mission
+python scripts/demo.py --seed 3 --drones 4 --comms radio --report --fail 1:80 --drift
+python scripts/batch.py --seeds 0-7 --drones 4 --comms radio --report   # 8 missions in parallel
+sh scripts/m2_sweep.sh; sh scripts/m3_sweep.sh; sh scripts/m4_sweep.sh # all benchmarks
+python scripts/report.py                      # docs/results.md and plots
+```
+
+Every run writes `run.json` (config and environment), metrics and per-episode results under
+`runs/<id>/`, plus a line in `runs/index.jsonl`.
+
+## Code map
+
+```
+swarmsim/world.py         building + collapse generator, ground truth for scoring
+swarmsim/dynamics.py      quadrotor outer-loop model and collision checks
+swarmsim/sensors.py       lidar and thermal camera (ray marching)
+swarmsim/mapping.py       log-odds occupancy grid, thermal sweep layer
+swarmsim/teammap.py       per-owner map layers, block versions, anti-entropy sync
+swarmsim/comms.py         radio models, link budget through walls, base station
+swarmsim/localization.py  odometry drift and scan matching
+swarmsim/planning.py      costmap, Dijkstra, frontier clusters, goal scoring, path shortcutting
+swarmsim/control.py       path follower with braking
+swarmsim/agent.py         one drone: sense -> map -> plan -> act, reporting, failure handling
+swarmsim/sim.py           episode loop and metrics
+swarmsim/render.py        summary plot and video
+```
+
+## Known simplifications
+
+- 2D at a fixed altitude: no flying over rubble, no multiple floors.
+- Heading is assumed known; only x and y drift.
+- Victim detections carry the true victim id; a real system would have to cluster detections.
+- Radio bandwidth is counted but not limited.
+- Crashes are rare but not zero in the hardest settings (about 2 per mission with doubled drift
+  or with 2 drones lost and no report trips); the braking layer only sees what the latest scan
+  and teammates' broadcasts show.

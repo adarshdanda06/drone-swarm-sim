@@ -1,7 +1,11 @@
 """Episode runner and metrics.
 
-Coverage = share of the building's reachable free area (world.target) that the team's
-maps mark as free. Victims count as found once any drone's thermal camera saw them.
+Scoring (all against ground truth, which drones never see):
+  coverage        share of the building's reachable free area (world.target) that the team's
+                  maps mark free (evaluator's union view of every drone's knowledge)
+  searched        share of that area swept by some drone's thermal camera
+  base_coverage   what the responders at the entry actually have: the base station's map
+  victims_found   seen by any drone;  victims_at_base: reported back to the base
 """
 import time
 from dataclasses import dataclass, field
@@ -9,6 +13,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from .agent import Drone, DroneConfig
+from .comms import BaseStation, CommsConfig, Radio
 from .mapping import OccupancyMap
 from .world import WorldConfig, generate_world
 
@@ -18,25 +23,29 @@ class SimConfig:
     n_drones: int = 1
     dt: float = 0.05
     t_max: float = 600.0
+    launch_gap: float = 3.0       # drones take off one after another through the entry
     metric_period: float = 1.0
     frame_period: float = 0.5     # snapshot cadence for videos (0 = no frames)
+    near_miss: float = 0.45       # drone centers closer than this count as a drone-drone conflict
     seed: int = 0
+    comms: CommsConfig = field(default_factory=CommsConfig)
+    failures: tuple = ()          # ((drone_id, t_fail), ...) used in milestone 3
 
 
 @dataclass
 class Snapshot:
     t: float
-    map_state: np.ndarray         # int8 team map (for one drone: its own map)
+    map_state: np.ndarray         # int8 evaluator's team view
     poses: np.ndarray             # (n, 2)
     modes: list
     paths: list                   # per drone (N, 2) or None
     found: set
+    links: list = None            # [(i, j)] working radio links this frame
 
 
 def team_state(drones):
-    """Union view for metrics only: the most confident log-odds per cell across drones.
-    (Real map sharing between drones is milestone 2; this is just the evaluator's view.)"""
-    lo = np.stack([d.map.lo for d in drones])
+    """Evaluator's union view: the most confident fused log-odds per cell across drones."""
+    lo = np.stack([d.team.fused().lo for d in drones])
     pick = np.take_along_axis(lo, np.abs(lo).argmax(0)[None], 0)[0]
     m = OccupancyMap(lo.shape[1:], drones[0].res)
     m.lo = pick
@@ -47,75 +56,131 @@ def run_episode(world_cfg: WorldConfig, sim_cfg: SimConfig, drone_cfg: DroneConf
                 world=None, record=False, progress=False):
     drone_cfg = drone_cfg or DroneConfig()
     world = world or generate_world(world_cfg)
-    rng = np.random.default_rng(sim_cfg.seed)
+    n = sim_cfg.n_drones
     drones = [Drone(i, world.starts[i % len(world.starts)], world.shape, world.res, drone_cfg,
-                    np.random.default_rng([sim_cfg.seed, i]), geofence=world.footprint)
-              for i in range(sim_cfg.n_drones)]
+                    np.random.default_rng([sim_cfg.seed, i]), geofence=world.footprint,
+                    n_layers=n + 1, active_at=i * sim_cfg.launch_gap)
+              for i in range(n)]
+    base_xy = world.starts[0] - np.array([1.2, 0.0])          # just outside the entry
+    base = BaseStation(n, n + 1, base_xy, world.shape, world.res)
+    radio = Radio(sim_cfg.comms, np.random.default_rng([sim_cfg.seed, 999]))
+    fail_at = dict(sim_cfg.failures)
     target = world.target
     n_target = int(target.sum())
     series, frames = [], []
-    first_found = {}
     t, next_metric, next_frame = 0.0, 0.0, 0.0
     wall0 = time.time()
     plan_time = 0.0
+    conflicts = 0
     while t <= sim_cfg.t_max:
         for d in drones:
-            d.sense(t, world)
+            if d.alive and d.id in fail_at and t >= fail_at[d.id]:
+                d.alive = False
+                d.mode = "dead"
         for d in drones:
-            claims = [o.goal_xy for o in drones if o is not d and o.goal_xy is not None]
+            d.sense(t, world)
+        radio.step(t, world, drones + [base])
+        for d in drones:
             p0 = time.time()
-            d.think(t, claims=claims)
+            d.think(t)
             plan_time += time.time() - p0
         for d in drones:
             d.act(sim_cfg.dt, world)
+        flying = [d for d in drones if d.alive and d.mode in ("explore", "return", "report")]
+        for i in range(len(flying)):
+            for j in range(i + 1, len(flying)):
+                if np.linalg.norm(flying[i].true_pos - flying[j].true_pos) < sim_cfg.near_miss:
+                    conflicts += 1
+        found_any = {}
         for d in drones:
             for v, (tv, _) in d.found.items():
-                if v not in first_found or tv < first_found[v]:
-                    first_found[v] = tv
-        if t >= next_metric or (record and sim_cfg.frame_period and t >= next_frame):
+                if v not in found_any or tv < found_any[v]:
+                    found_any[v] = tv
+        want_frame = record and sim_cfg.frame_period and t >= next_frame
+        if t >= next_metric or want_frame:
             team = team_state(drones)
             if t >= next_metric:
                 next_metric += sim_cfg.metric_period
                 cov = float((team.free() & target).sum()) / n_target
-                series.append({"t": round(t, 2), "coverage": round(cov, 4),
-                               "victims": len(first_found),
+                swept = np.logical_or.reduce([d.searched for d in drones])
+                srch = float((swept & target).sum()) / n_target
+                bcov = float((base.team.fused().free() & target).sum()) / n_target
+                series.append({"t": round(t, 2), "coverage": round(cov, 4), "searched": round(srch, 4),
+                               "base_coverage": round(bcov, 4),
+                               "victims": len(found_any), "victims_at_base": len(base.found_at_base),
                                "collisions": sum(d.collisions for d in drones),
                                "distance": round(sum(d.distance for d in drones), 2),
+                               "bytes": radio.bytes, "links": radio.link_log[-1] if radio.link_log else 0,
                                "modes": [d.mode for d in drones]})
                 if progress and int(t) % 30 == 0:
-                    print(f"t={t:5.0f}s coverage={cov:.2f} victims={len(first_found)} "
-                          f"modes={[d.mode for d in drones]}", flush=True)
-            if record and sim_cfg.frame_period and t >= next_frame:
+                    print(f"t={t:5.0f}s cov={cov:.2f} base={bcov:.2f} victims={len(found_any)} "
+                          f"at_base={len(base.found_at_base)} modes={[d.mode for d in drones]}", flush=True)
+            if want_frame:
                 next_frame += sim_cfg.frame_period
-                frames.append(Snapshot(t, team.state(), np.array([d.pos for d in drones]),
+                nodes = drones + [base]
+                links = []
+                if sim_cfg.comms.model == "radio":
+                    from .comms import link_loss
+                    for i in range(len(nodes)):
+                        for j in range(i + 1, len(nodes)):
+                            if nodes[i].alive and nodes[j].alive and \
+                                    link_loss(sim_cfg.comms, world, getattr(nodes[i], "true_pos", nodes[i].pos),
+                                              getattr(nodes[j], "true_pos", nodes[j].pos)) <= sim_cfg.comms.budget_dB:
+                                links.append((i, j))
+                frames.append(Snapshot(t, team.state(), np.array([d.true_pos for d in drones] + [base.pos]),
                                        [d.mode for d in drones],
                                        [None if d.follower.path is None else d.follower.path.copy()
                                         for d in drones],
-                                       set(first_found)))
-        if all(d.mode == "landed" for d in drones):
+                                       set(found_any), links))
+        if all(d.mode in ("landed", "dead") for d in drones):
             break
         t += sim_cfg.dt
 
-    def t_at(level):
+    def t_at(key, level):
         for row in series:
-            if row["coverage"] >= level:
+            if row[key] >= level:
                 return row["t"]
         return None
 
+    found_any = {}
+    for d in drones:
+        for v, (tv, _) in d.found.items():
+            found_any[v] = min(tv, found_any.get(v, np.inf))
+    nv = int(len(world.victims))
     metrics = {
-        "n_drones": sim_cfg.n_drones,
+        "n_drones": n,
+        "comms": sim_cfg.comms.model,
         "sim_time": round(t, 2),
         "final_coverage": series[-1]["coverage"],
-        "t_cov50": t_at(0.5), "t_cov90": t_at(0.9), "t_cov95": t_at(0.95),
-        "victims_total": int(len(world.victims)),
-        "victims_found": len(first_found),
-        "victim_times": {int(k): round(v, 2) for k, v in sorted(first_found.items())},
-        "t_all_victims": round(max(first_found.values()), 2) if len(first_found) == len(world.victims) else None,
+        "final_searched": series[-1]["searched"],
+        "final_base_coverage": series[-1]["base_coverage"],
+        "t_cov50": t_at("coverage", 0.5), "t_cov90": t_at("coverage", 0.9), "t_cov95": t_at("coverage", 0.95),
+        "t_base90": t_at("base_coverage", 0.9),
+        "victims_total": nv,
+        "victims_found": len(found_any),
+        "victims_at_base": len(base.found_at_base),
+        "victim_times": {int(k): round(v, 2) for k, v in sorted(found_any.items())},
+        "t_all_victims": round(max(found_any.values()), 2) if len(found_any) == nv else None,
+        "t_all_at_base": round(max(base.found_at_base.values()), 2) if len(base.found_at_base) == nv else None,
         "collisions": sum(d.collisions for d in drones),
+        "drone_conflict_steps": conflicts,
         "distance_m": round(sum(d.distance for d in drones), 2),
-        "all_landed": all(d.mode == "landed" for d in drones),
+        "all_landed": all(d.mode in ("landed", "dead") for d in drones),
+        "radio_kB": round(radio.bytes / 1024, 1),
+        "report_trips": sum(d.n_report_trips for d in drones),
+        "pose_err_mean": round(float(np.mean([e for d in drones for _, e in d.pose_err])), 3) if any(d.pose_err for d in drones) else 0.0,
+        "pose_err_max": round(float(np.max([e for d in drones for _, e in d.pose_err])), 3) if any(d.pose_err for d in drones) else 0.0,
+        "map_false_occ": round(float((team_state(drones).occupied() & ~world.occ & world.footprint).sum())
+                               / max(1, int((team_state(drones).occupied() & world.footprint).sum())), 4),
+        "victim_loc_err": round(float(np.mean([np.linalg.norm(rec[1] - world.victims[v])
+                                               for d in drones for v, rec in d.found.items()])), 3) if found_any else None,
+        "mean_links": round(float(np.mean(radio.link_log)), 2) if radio.link_log else 0.0,
+        "n_failed": sum(not d.alive for d in drones),
+        "victim_delivery_delay": round(float(np.mean([base.found_at_base[v] - found_any[v]
+                                                       for v in base.found_at_base])), 1) if base.found_at_base else None,
         "n_plans": sum(d.n_plans for d in drones),
         "wall_time_s": round(time.time() - wall0, 2),
         "plan_time_s": round(plan_time, 2),
     }
-    return {"metrics": metrics, "series": series, "frames": frames, "world": world, "drones": drones}
+    return {"metrics": metrics, "series": series, "frames": frames, "world": world,
+            "drones": drones, "base": base}

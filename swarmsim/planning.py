@@ -11,6 +11,8 @@ Each replan we:
 """
 from dataclasses import dataclass
 
+import dataclasses
+
 import numpy as np
 from scipy import ndimage
 from scipy.sparse import csr_matrix
@@ -21,7 +23,11 @@ from .mapping import FREE, OCC, UNKNOWN
 
 @dataclass
 class PlannerConfig:
-    safe_radius: float = 0.35     # keep the drone center this far from known obstacles
+    safe_radius: float = 0.35     # preferred distance from the drone center to known obstacles
+    tight_radius: float = 0.27    # hard minimum; cells between tight and safe are allowed but costly,
+                                  # so a drone that drifted into a tight spot can always get out
+    tight_cost: float = 20.0
+    escape_radius: float = 0.22   # last resort when nothing is reachable (body radius is 0.2)
     prefer_clearance: float = 0.9 # below this clearance, paths cost more (stay mid-corridor)
     clearance_cost: float = 3.0
     unknown_cost: float = 1.0     # extra cost next to unknown cells (they may be solid)
@@ -56,15 +62,22 @@ def fill_sparse_unknown(state, passes=2):
     return st
 
 
-def build_costmap(state, res, cfg: PlannerConfig, geofence=None):
+def build_costmap(state, res, cfg: PlannerConfig, geofence=None, visited=None):
+    """visited: cells the drone's center has actually flown through. They are always allowed,
+    because a drone that physically fit there can fit there again (this is what lets it back
+    out of a crack whose walls the map later drew a bit too thick)."""
     state = fill_sparse_unknown(state)
-    d_occ = ndimage.distance_transform_edt(state != OCC) * res
-    trav = (state == FREE) & (d_occ > cfg.safe_radius)
+    # distance from a cell center to the nearest obstacle *surface* (EDT measures center to
+    # center, which overstates clearance by half a cell)
+    d_occ = ndimage.distance_transform_edt(state != OCC) * res - 0.5 * res
+    trav = (state == FREE) & (d_occ > cfg.tight_radius)
     if geofence is not None:
         trav &= geofence
+    if visited is not None:
+        trav |= visited & (state != OCC)
     near_unknown = ndimage.binary_dilation(state == UNKNOWN, iterations=2)
     w = 1.0 + cfg.clearance_cost * np.clip((cfg.prefer_clearance - d_occ) / cfg.prefer_clearance, 0, 1)
-    w = w + cfg.unknown_cost * near_unknown
+    w = w + cfg.unknown_cost * near_unknown + cfg.tight_cost * (d_occ <= cfg.safe_radius)
     return Costmap(trav=trav, weight=w, d_occ=d_occ, state=state)
 
 
@@ -77,9 +90,7 @@ def _graph(cm: Costmap, res):
         c0, c1 = max(0, -dj), W - max(0, dj)
         a = (slice(r0, r1), slice(c0, c1))
         b = (slice(r0 + di, r1 + di), slice(c0 + dj, c1 + dj))
-        ok = cm.trav[a] & cm.trav[b]
-        if di == 1 and dj != 0:  # no corner cutting on diagonals
-            ok &= cm.trav[r0:r1, c0 + dj:c1 + dj] & cm.trav[r0 + di:r1 + di, c0:c1]
+        ok = cm.trav[a] & cm.trav[b]   # diagonals allowed: both ends already keep clearance
         rows.append(idx[a][ok])
         cols.append(idx[b][ok])
         data.append(length * res * 0.5 * (cm.weight[a][ok] + cm.weight[b][ok]))
@@ -87,12 +98,12 @@ def _graph(cm: Costmap, res):
                       shape=(H * W, H * W))
 
 
-def nearest_trav(cm: Costmap, rc, max_cells=6):
+def nearest_trav(cm: Costmap, rc, max_cells=15):
     """The drone may sit just outside `trav` (e.g. hugging a wall). Snap to the closest trav cell."""
-    r, c = rc
+    H, W = cm.trav.shape
+    r, c = min(max(int(rc[0]), 0), H - 1), min(max(int(rc[1]), 0), W - 1)   # a drifted estimate can leave the grid
     if cm.trav[r, c]:
         return (r, c)
-    H, W = cm.trav.shape
     r0, r1 = max(0, r - max_cells), min(H, r + max_cells + 1)
     c0, c1 = max(0, c - max_cells), min(W, c + max_cells + 1)
     cand = np.argwhere(cm.trav[r0:r1, c0:c1])
@@ -111,8 +122,8 @@ def shortest_paths(cm: Costmap, res, start_rc):
     return dist.reshape(cm.trav.shape), pred, s
 
 
-def frontier_clusters(cm: Costmap, min_cells, ignore=None):
-    unknown = cm.state == UNKNOWN
+def frontier_clusters(cm: Costmap, min_cells, ignore=None, unknown=None):
+    unknown = (cm.state == UNKNOWN) if unknown is None else unknown
     touches = ndimage.binary_dilation(unknown, structure=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]]))
     front = cm.trav & touches
     if ignore is not None:
@@ -127,10 +138,11 @@ def frontier_clusters(cm: Costmap, min_cells, ignore=None):
     return clusters
 
 
-def info_gain_map(cm: Costmap, res, radius):
+def info_gain_map(cm: Costmap, res, radius, unknown=None):
     """Unknown area (m^2) within `radius` of each cell, via a box filter (fast, good enough)."""
+    unknown = (cm.state == UNKNOWN) if unknown is None else unknown
     size = int(2 * radius / res) | 1
-    return ndimage.uniform_filter((cm.state == UNKNOWN).astype(np.float32), size=size) * (size * res) ** 2
+    return ndimage.uniform_filter(unknown.astype(np.float32), size=size) * (size * res) ** 2
 
 
 def extract_path(pred, s, goal_flat, W):
@@ -178,24 +190,34 @@ class Plan:
 
 
 def plan_exploration(state, res, pos_xy, cfg: PlannerConfig, claims=(), blacklist=(),
-                     prefer=None, prefer_bonus=1.0, geofence=None, ignore=None):
-    """Pick the best frontier for a drone at pos_xy. Returns Plan, or None when nothing is left.
+                     prefer=None, prefer_bonus=1.0, geofence=None, ignore=None, searched=None,
+                     visited=None, _relaxed=False):
+    """Pick the best frontier for a drone at pos_xy. Returns a Plan, None when no reachable
+    frontier is left, or "no_start" when the drone's own position can't be routed from.
 
     claims:    list of (x, y) goals other drones are flying to (their utility is discounted)
     blacklist: list of (x, y) goals that recently failed for this drone
     prefer:    the current goal; clusters near it get `prefer_bonus` so the drone doesn't dither
     ignore:    frontier cells already visited that can't be seen into (e.g. sealed rubble)
+    searched:  bool grid of cells the thermal camera has swept. If given, free-but-unswept cells
+               count as "unknown" for frontiers and gain: the drone explores for victims, not
+               just for walls (lidar sees 6 m, the thermal camera only 4 m).
     """
-    cm = build_costmap(state, res, cfg, geofence)
+    cm = build_costmap(state, res, cfg, geofence, visited)
     rc = (int(pos_xy[1] // res), int(pos_xy[0] // res))
     start = nearest_trav(cm, rc)
     if start is None:
-        return None
+        return "no_start"        # drone is somewhere the costmap won't route from; caller retries
     dist, pred, s = shortest_paths(cm, res, start)
-    clusters = frontier_clusters(cm, cfg.min_frontier_cells, ignore)
+    unknown = cm.state == UNKNOWN
+    if searched is not None:
+        unknown = unknown | ((cm.state == FREE) & ~searched)
+    if geofence is not None:
+        unknown = unknown & geofence     # nothing to find outside the building
+    clusters = frontier_clusters(cm, cfg.min_frontier_cells, ignore, unknown)
     if not clusters:
         return None
-    gain = info_gain_map(cm, res, cfg.gain_radius)
+    gain = info_gain_map(cm, res, cfg.gain_radius, unknown)
     best = None
     for cl in clusters:
         d = dist[cl[:, 0], cl[:, 1]]
@@ -210,11 +232,17 @@ def plan_exploration(state, res, pos_xy, cfg: PlannerConfig, claims=(), blacklis
         for c in claims:
             if np.hypot(*(gxy - np.asarray(c))) < cfg.claim_radius:
                 u *= (1 - cfg.claim_penalty)
-        if prefer is not None and np.min(np.hypot(*((cl[:, ::-1] + 0.5) * res - np.asarray(prefer)).T)) < 1.5:
+        if prefer is not None and np.min(np.hypot(*((cl[:, ::-1] + 0.5) * res - np.asarray(prefer)).T)) < 2.0:
             u *= prefer_bonus
         if best is None or u > best[0]:
             best = (u, g, float(d[k]), len(cl))
     if best is None:
+        if not _relaxed:
+            # Map noise can wall a drone into a small pocket. Before declaring "done", retry with
+            # the hard minimum shrunk to just above the body radius so it can squeeze back out.
+            loose = dataclasses.replace(cfg, tight_radius=cfg.escape_radius)
+            return plan_exploration(state, res, pos_xy, loose, claims, blacklist, prefer,
+                                    prefer_bonus, geofence, ignore, searched, visited, _relaxed=True)
         return None
     u, g, d, size = best
     W = state.shape[1]
@@ -225,15 +253,18 @@ def plan_exploration(state, res, pos_xy, cfg: PlannerConfig, claims=(), blacklis
     return Plan(goal_rc=g, path_xy=path_xy, utility=u, cost=d, cluster_size=size)
 
 
-def plan_to(state, res, pos_xy, goal_xy, cfg: PlannerConfig, geofence=None):
+def plan_to(state, res, pos_xy, goal_xy, cfg: PlannerConfig, geofence=None, visited=None):
     """Shortest path to a fixed point (e.g. home). Returns (N,2) array or None."""
-    cm = build_costmap(state, res, cfg, geofence)
-    start = nearest_trav(cm, (int(pos_xy[1] // res), int(pos_xy[0] // res)))
-    goal = nearest_trav(cm, (int(goal_xy[1] // res), int(goal_xy[0] // res)))
-    if start is None or goal is None:
-        return None
-    dist, pred, s = shortest_paths(cm, res, start)
-    if not np.isfinite(dist[goal]):
+    for c in (cfg, dataclasses.replace(cfg, tight_radius=cfg.escape_radius)):
+        cm = build_costmap(state, res, c, geofence, visited)
+        start = nearest_trav(cm, (int(pos_xy[1] // res), int(pos_xy[0] // res)))
+        goal = nearest_trav(cm, (int(goal_xy[1] // res), int(goal_xy[0] // res)))
+        if start is None or goal is None:
+            continue
+        dist, pred, s = shortest_paths(cm, res, start)
+        if np.isfinite(dist[goal]):
+            break
+    else:
         return None
     W = state.shape[1]
     path = shortcut(extract_path(pred, s, goal[0] * W + goal[1], W), cm.trav & (cm.d_occ > cfg.shortcut_clearance))

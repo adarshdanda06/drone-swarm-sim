@@ -1,0 +1,41 @@
+{
+  "final_coverage": {
+    "mean": 0.986,
+    "n": 16
+  },
+  "final_searched": {
+    "mean": 0.98,
+    "n": 16
+  },
+  "victims_found": {
+    "mean": 7.5,
+    "n": 16
+  },
+  "t_cov90": {
+    "mean": 320.0,
+    "n": 16
+  },
+  "t_all_victims": {
+    "mean": 371.333,
+    "n": 9
+  },
+  "collisions": {
+    "mean": 0,
+    "n": 16
+  },
+  "distance_m": {
+    "mean": 430.981,
+    "n": 16
+  },
+  "sim_time": {
+    "mean": 562.491,
+    "n": 16
+  },
+  "wall_time_s": {
+    "mean": 21.954,
+    "n": 16
+  },
+  "victim_recall": 0.938,
+  "landed_rate": 0.688,
+  "config": "batch-d1-m1-thermal"
+}

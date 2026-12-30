@@ -1,0 +1,84 @@
+"""Run many seeds in parallel and summarize.  python scripts/batch.py --seeds 0-7 --drones 1 [--lidar-only]"""
+import argparse, dataclasses, json, os, statistics as st
+from multiprocessing import Pool
+
+from common import new_run, save_json, index_add
+from swarmsim.world import WorldConfig
+from swarmsim.sim import SimConfig, run_episode
+from swarmsim.agent import DroneConfig
+from swarmsim.comms import CommsConfig
+from swarmsim.localization import LocalizationConfig
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--seeds", default="0-7")
+ap.add_argument("--drones", type=int, default=1)
+ap.add_argument("--collapse", type=float, default=0.5)
+ap.add_argument("--t-max", type=float, default=600)
+ap.add_argument("--lidar-only", action="store_true", help="frontiers from the lidar map only (ablation)")
+ap.add_argument("--comms", default="perfect", choices=["perfect", "none", "radio"])
+ap.add_argument("--no-coord", action="store_true", help="share maps but not goals (ablation)")
+ap.add_argument("--report", action="store_true", help="fly back toward the base to deliver victim reports")
+ap.add_argument("--fail-k", type=int, default=0, help="this many drones fail at random times in 30-150 s")
+ap.add_argument("--wall-db", type=float, default=None, help="radio loss per wall crossed")
+ap.add_argument("--drift", action="store_true", help="odometry drift (milestone 4)")
+ap.add_argument("--no-match", action="store_true", help="with --drift: turn scan matching off")
+ap.add_argument("--bias", type=float, default=None, help="with --drift: max odometry velocity bias (m/s)")
+ap.add_argument("--name", default=None)
+a = ap.parse_args()
+lo, hi = map(int, a.seeds.split("-"))
+seeds = list(range(lo, hi + 1))
+
+
+def one(seed):
+    import numpy as np
+    lc = LocalizationConfig(drift=a.drift, scan_match=not a.no_match)
+    if a.bias is not None:
+        lc.bias_max = a.bias
+    dc = DroneConfig(search_aware=not a.lidar_only, coordinate=not a.no_coord,
+                     report_policy="return" if a.report else "none", loc=lc)
+    cc = CommsConfig(model=a.comms)
+    if a.wall_db is not None:
+        cc.wall_dB = a.wall_db
+    frng = np.random.default_rng([seed, 4242])
+    who = frng.choice(a.drones, size=min(a.fail_k, a.drones), replace=False)
+    fails = tuple((int(i), float(frng.uniform(30, 150))) for i in who)
+    r = run_episode(WorldConfig(seed=seed, collapse=a.collapse),
+                    SimConfig(n_drones=a.drones, t_max=a.t_max, seed=seed, comms=cc, failures=fails), dc)
+    ser = r["series"][::5]                    # every 5 s, for mean curves
+    curves = {k: [row[k] for row in ser] for k in ("t", "coverage", "base_coverage", "victims", "victims_at_base")}
+    return {"seed": seed, **r["metrics"], "curves": curves}
+
+
+if __name__ == "__main__":
+    cfg = vars(a)
+    tag = (f"batch-d{a.drones}-{a.comms}{'-nocoord' if a.no_coord else ''}{'-lidaronly' if a.lidar_only else ''}"
+           f"{'-report' if a.report else ''}{f'-fail{a.fail_k}' if a.fail_k else ''}"
+           f"{f'-wall{a.wall_db:g}' if a.wall_db is not None else ''}"
+           f"{('-drift' + ('-nomatch' if a.no_match else '') + (f'-bias{a.bias:g}' if a.bias is not None else '')) if a.drift else ''}")
+    run_id, path = new_run(a.name or tag, cfg)
+    with Pool(min(4, len(seeds))) as p:
+        rows = p.map(one, seeds)
+    with open(os.path.join(path, "episodes.jsonl"), "w") as f:
+        for r in rows:
+            f.write(json.dumps(r) + "\n")
+    def agg(k):
+        v = [r[k] for r in rows if r[k] is not None]
+        return {"mean": round(st.mean(v), 3) if v else None, "n": len(v)}
+    summ = {k: agg(k) for k in ["final_coverage", "final_searched", "final_base_coverage", "victims_found",
+                                 "victims_at_base", "t_cov50", "t_cov90", "t_base90", "t_all_victims",
+                                 "t_all_at_base", "collisions", "drone_conflict_steps", "distance_m",
+                                 "radio_kB", "report_trips", "mean_links", "victim_delivery_delay",
+                                 "pose_err_mean", "pose_err_max", "map_false_occ", "victim_loc_err",
+                                 "sim_time", "wall_time_s"]}
+    summ["config"] = tag
+    summ["victim_recall"] = round(sum(r["victims_found"] for r in rows) / sum(r["victims_total"] for r in rows), 3)
+    summ["recall_at_base"] = round(sum(r["victims_at_base"] for r in rows) / sum(r["victims_total"] for r in rows), 3)
+    summ["landed_rate"] = round(sum(r["all_landed"] for r in rows) / len(rows), 3)
+    save_json(os.path.join(path, "summary.json"), summ)
+    index_add({"run_id": run_id, "summary": summ})
+    print(run_id)
+    for r in rows:
+        print(f"seed {r['seed']}: cov {r['final_coverage']:.3f} swept {r['final_searched']:.3f} "
+              f"victims {r['victims_found']}/{r['victims_total']} coll {r['collisions']} "
+              f"t {r['sim_time']} landed {r['all_landed']} wall {r['wall_time_s']}s")
+    print(json.dumps(summ, indent=1))

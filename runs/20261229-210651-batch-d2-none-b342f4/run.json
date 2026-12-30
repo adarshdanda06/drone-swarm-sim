@@ -1,0 +1,31 @@
+{
+  "run_id": "20261229-210651-batch-d2-none-b342f4",
+  "kind": "batch-d2-none",
+  "config": {
+    "seeds": "0-7",
+    "drones": 2,
+    "collapse": 0.5,
+    "t_max": 600,
+    "lidar_only": false,
+    "comms": "none",
+    "no_coord": false,
+    "report": false,
+    "fail_k": 0,
+    "wall_db": null,
+    "name": null
+  },
+  "env": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "argv": [
+      "scripts/batch.py",
+      "--seeds",
+      "0-7",
+      "--drones",
+      "2",
+      "--comms",
+      "none"
+    ]
+  },
+  "started": "2026-12-29T21:06:51+0000"
+}
