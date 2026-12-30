@@ -110,10 +110,17 @@ class BaseStation:
         self.found = {}           # victim -> (t first seen by a drone, xy)
         self.found_at_base = {}   # victim -> t the base learned about it
         self.peers = {}
+        from .tracks import TrackConfig, TrackSet
+        self.tracks = TrackSet(TrackConfig(), idx)
 
     def receive_status(self, other, t):
+        self.tracks.merge_from(other.tracks, t)
+        for pid, rec in other.peers.items():
+            if pid not in self.peers or rec["t"] > self.peers[pid]["t"]:
+                self.peers[pid] = dict(rec)
         self.peers[other.id] = {"t": t, "pos": other.pos.copy(), "goal": getattr(other, "goal_xy", None),
-                                "mode": getattr(other, "mode", None)}
+                                "mode": getattr(other, "mode", None), "role": getattr(other, "role", None),
+                                "rank": getattr(other, "relay_rank", 0)}
         for v, rec in other.found.items():
             if v not in self.found_at_base:
                 self.found_at_base[v] = t

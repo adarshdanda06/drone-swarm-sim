@@ -30,6 +30,7 @@ class SimConfig:
     seed: int = 0
     comms: CommsConfig = field(default_factory=CommsConfig)
     failures: tuple = ()          # ((drone_id, t_fail), ...) used in milestone 3
+    n_relays: int = 0             # the last n_relays drones hold radio links instead of exploring
 
 
 @dataclass
@@ -52,16 +53,31 @@ def team_state(drones):
     return m
 
 
+def _report_metrics(drones, base, world):
+    """Victim reports built without ground-truth ids: precision and recall at the base and team-wide."""
+    from .tracks import TrackSet, score_reports
+    team = TrackSet(drones[0].tracks.cfg, -1)
+    for d in drones:
+        team.merge_from(d.tracks, 0.0)
+    tb, tt = score_reports(base.tracks.confirmed(), world), score_reports(team.confirmed(), world)
+    conf = [tr["t_confirm"] for tr in base.tracks.confirmed()]
+    return {"reports_recall": round(tt["recall"], 3), "reports_precision": round(tt["precision"], 3),
+            "base_reports_recall": round(tb["recall"], 3), "base_reports_precision": round(tb["precision"], 3),
+            "base_false_reports": tb["fp"]}
+
+
 def run_episode(world_cfg: WorldConfig, sim_cfg: SimConfig, drone_cfg: DroneConfig = None,
                 world=None, record=False, progress=False):
     drone_cfg = drone_cfg or DroneConfig()
     world = world or generate_world(world_cfg)
     n = sim_cfg.n_drones
+    base_xy = world.starts[0] - np.array([1.2, 0.0])          # just outside the entry
+    n_exp = n - sim_cfg.n_relays
     drones = [Drone(i, world.starts[i % len(world.starts)], world.shape, world.res, drone_cfg,
                     np.random.default_rng([sim_cfg.seed, i]), geofence=world.footprint,
-                    n_layers=n + 1, active_at=i * sim_cfg.launch_gap)
+                    n_layers=n + 1, active_at=i * sim_cfg.launch_gap,
+                    role="explore" if i < n_exp else "relay", relay_rank=max(0, i - n_exp), base_xy=base_xy)
               for i in range(n)]
-    base_xy = world.starts[0] - np.array([1.2, 0.0])          # just outside the entry
     base = BaseStation(n, n + 1, base_xy, world.shape, world.res)
     radio = Radio(sim_cfg.comms, np.random.default_rng([sim_cfg.seed, 999]))
     fail_at = dict(sim_cfg.failures)
@@ -86,7 +102,7 @@ def run_episode(world_cfg: WorldConfig, sim_cfg: SimConfig, drone_cfg: DroneConf
             plan_time += time.time() - p0
         for d in drones:
             d.act(sim_cfg.dt, world)
-        flying = [d for d in drones if d.alive and d.mode in ("explore", "return", "report")]
+        flying = [d for d in drones if d.alive and d.mode in ("explore", "return", "report", "relay")]
         for i in range(len(flying)):
             for j in range(i + 1, len(flying)):
                 if np.linalg.norm(flying[i].true_pos - flying[j].true_pos) < sim_cfg.near_miss:
@@ -168,6 +184,10 @@ def run_episode(world_cfg: WorldConfig, sim_cfg: SimConfig, drone_cfg: DroneConf
         "all_landed": all(d.mode in ("landed", "dead") for d in drones),
         "radio_kB": round(radio.bytes / 1024, 1),
         "report_trips": sum(d.n_report_trips for d in drones),
+        **_report_metrics(drones, base, world),
+        "battery_returns": sum(d.n_battery_returns for d in drones),
+        "relaunches": sum(d.n_relaunches for d in drones),
+        "battery_deaths": sum(d.battery_dead for d in drones),
         "pose_err_mean": round(float(np.mean([e for d in drones for _, e in d.pose_err])), 3) if any(d.pose_err for d in drones) else 0.0,
         "pose_err_max": round(float(np.max([e for d in drones for _, e in d.pose_err])), 3) if any(d.pose_err for d in drones) else 0.0,
         "map_false_occ": round(float((team_state(drones).occupied() & ~world.occ & world.footprint).sum())

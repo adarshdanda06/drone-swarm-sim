@@ -14,7 +14,29 @@ from .localization import LocalizationConfig, Odometry, scan_match
 from .dynamics import QuadConfig, QuadState, step_quad
 from .mapping import FREE, UNKNOWN, OccupancyMap
 from .planning import PlannerConfig, plan_exploration, plan_to
-from .sensors import LidarConfig, ThermalConfig, lidar_scan, thermal_detect
+from .sensors import LidarConfig, ThermalConfig, lidar_scan, thermal_blobs, thermal_detect
+from .tracks import TrackConfig, TrackSet
+
+
+@dataclass
+class BatteryConfig:
+    enabled: bool = False
+    endurance: float = 300.0      # seconds of hover on a full pack (small indoor quads: 4 to 8 min)
+    speed_cost: float = 0.25      # extra drain at full speed, as a fraction of hover drain
+    reserve: float = 0.08         # fraction of the pack never planned away
+    margin: float = 1.5           # safety factor on the estimated trip home
+    safe_return: bool = True      # turn back while the trip home still fits in the battery
+    swap_time: float = 45.0       # responders swap the pack and relaunch (None: no relaunch)
+
+
+@dataclass
+class RelayConfig:
+    link_margin_dB: float = 6.0   # keep this much budget in hand when choosing a relay spot
+    retarget: float = 3.0         # seconds between relay spot updates
+    budget_dB: float = 80.0       # must match the radio's link budget
+    wall_dB: float = 12.0
+    L0: float = 40.0
+    exponent: float = 2.2
 
 
 @dataclass
@@ -25,6 +47,9 @@ class DroneConfig:
     planner: PlannerConfig = field(default_factory=PlannerConfig)
     control: ControlConfig = field(default_factory=ControlConfig)
     loc: LocalizationConfig = field(default_factory=LocalizationConfig)
+    battery: BatteryConfig = field(default_factory=BatteryConfig)
+    tracks: TrackConfig = field(default_factory=TrackConfig)
+    relay: RelayConfig = field(default_factory=RelayConfig)
     sense_period: float = 0.1     # 10 Hz lidar + thermal
     search_aware: bool = True     # frontiers = not yet swept by the thermal camera (vs. lidar only)
     coordinate: bool = True       # coordinate frontier choice with teammates heard on the radio
@@ -46,12 +71,16 @@ class Drone:
     is_base = False
 
     def __init__(self, did, start_xy, shape, res, cfg: DroneConfig, rng, geofence=None,
-                 n_layers=1, active_at=0.0):
+                 n_layers=1, active_at=0.0, role="explore", relay_rank=0, base_xy=None):
         self.id = did
         self.cfg = cfg
         self.res = res
         self.rng = rng
         self.home = np.asarray(start_xy, float)
+        self.role = role              # "explore" or "relay" (holds a radio link for the others)
+        self.relay_rank = relay_rank  # relay 0 hangs off the base, relay 1 off relay 0, ...
+        self.base_xy = self.home if base_xy is None else np.asarray(base_xy, float)
+        self.next_relay = 0.0
         self.geofence = geofence
         self.state = QuadState(self.home.copy(), np.zeros(2), np.zeros(2))
         self.map = OccupancyMap(shape, res)
@@ -88,6 +117,16 @@ class Drone:
         self.est = self.home.copy()   # where the drone *thinks* it is (take-off pad is surveyed)
         self.odom = Odometry(cfg.loc, np.random.default_rng([did, 77]))
         self.pose_err = []            # (t, |est - true|) for evaluation only
+        self.energy = cfg.battery.endurance
+        self.tracks = TrackSet(cfg.tracks, did)                 # victim reports built from blobs
+        self.blob_rng = np.random.default_rng([did, 555])       # own stream: keeps other results unchanged
+        self.batt_return = False      # current trip home is for a battery swap, not the end
+        self.next_batt_check = 0.0
+        self.home_len = 0.0
+        self.n_battery_returns = 0
+        self.n_relaunches = 0
+        self.battery_dead = False
+        self.avg_speed = 0.6          # running average ground speed while flying, m/s
 
     @property
     def pos(self):
@@ -121,6 +160,8 @@ class Drone:
             if i not in self.found:
                 # the camera measures the victim relative to the drone; report it in our frame
                 self.found[i] = (t, self.est + (xy - self.true_pos))
+        for xy, score, truth in thermal_blobs(world, self.true_pos, self.cfg.thermal, self.blob_rng):
+            self.tracks.add(self.est + (xy - self.true_pos), score, t, truth)
         self.pose_err.append((t, float(np.linalg.norm(self.est - self.true_pos))))
 
     # --- plan -------------------------------------------------------------
@@ -148,19 +189,90 @@ class Drone:
     def receive_status(self, other, t):
         """Radio contact with a teammate or the base: note where it is, where it's going,
         and any victims it has seen."""
+        self.tracks.merge_from(other.tracks, t)
+        # gossip: teammates' latest status travels hop by hop, newest wins
+        for pid, rec in other.peers.items():
+            if pid != self.id and (pid not in self.peers or rec["t"] > self.peers[pid]["t"]):
+                self.peers[pid] = dict(rec)
         if other.is_base:
             self.base_link_t = t
             self.base_knows |= set(other.found_at_base)
             return
         self.peers[other.id] = {"t": t, "pos": other.pos.copy(),
                                 "goal": None if other.goal_xy is None else other.goal_xy.copy(),
-                                "mode": other.mode}
+                                "mode": other.mode, "role": other.role, "rank": other.relay_rank}
         for v, rec in other.found.items():
             if v not in self.found or rec[0] < self.found[v][0]:
                 self.found[v] = rec
         # multi-hop: if a teammate can reach the base, so can our data (it will relay it)
         self.base_link_t = max(self.base_link_t, other.base_link_t)
         self.base_knows |= other.base_knows
+
+    def _link_ok_on_map(self, a, b, grid):
+        from .comms import CommsConfig, link_loss
+        c = self.cfg.relay
+        cc = CommsConfig(model="radio", L0=c.L0, exponent=c.exponent, wall_dB=c.wall_dB, budget_dB=c.budget_dB)
+        return link_loss(cc, grid, a, b) <= c.budget_dB - c.link_margin_dB
+
+    def _relay_think(self, t):
+        """Relay drone: fly to the farthest point along the route from my anchor (the base, or
+        the relay ahead of me in the chain) toward the explorers that still has a solid link back
+        to the anchor, judged with walls from the shared map. Then hover there and forward traffic."""
+        from types import SimpleNamespace
+        active = [p for p in self.peers.values() if t - p["t"] <= 10.0 and p.get("role") == "explore"
+                  and p["mode"] in ("explore", "report")]
+        if not active:
+            known = [p for p in self.peers.values() if p.get("role") == "explore"]
+            if t > self.active_at + 30 and known and all(p["mode"] in ("landed", "dead") for p in known):
+                self.mode = "return"
+                self.role = "explore"          # from here on it behaves like any drone heading home
+                self._plan_home(t)
+            return
+        if t < self.next_relay and self.follower.path is not None:
+            return
+        self.next_relay = t + self.cfg.relay.retarget
+        anchor = self.base_xy
+        for p in self.peers.values():
+            if p.get("role") == "relay" and p.get("rank") == self.relay_rank - 1 and t - p["t"] <= 10.0:
+                anchor = p["pos"]
+        target = np.mean([p["pos"] for p in active], axis=0)
+        fused = self.team.fused()
+        state = fused.state()
+        route = plan_to(state, self.res, anchor, target, self.cfg.planner, self.geofence, self.visited)
+        if route is None:
+            return
+        # resample the route every 0.4 m and walk back from the far end
+        seg = np.linalg.norm(np.diff(route, axis=0), axis=1)
+        s_cum = np.concatenate([[0], np.cumsum(seg)])
+        ss = np.arange(0, s_cum[-1] + 1e-9, 0.4)
+        pts = np.stack([np.interp(ss, s_cum, route[:, 0]), np.interp(ss, s_cum, route[:, 1])], 1)
+        grid = SimpleNamespace(occ=fused.occupied(), res=self.res)
+        spot = pts[0]
+        for p in pts[::-1]:
+            if self._link_ok_on_map(anchor, p, grid):
+                spot = p
+                break
+        self.goal_xy = spot
+        path = plan_to(state, self.res, self.pos, spot, self.cfg.planner, self.geofence, self.visited)
+        if path is not None:
+            self.follower.set_path(path)
+
+    def _battery_says_go_home(self, t):
+        """True when the estimated trip home (with margin) plus the reserve is about to exceed
+        what is left in the pack. The trip length comes from a real path on the shared map."""
+        b = self.cfg.battery
+        if not (b.enabled and b.safe_return) or self.mode not in ("explore", "report", "relay"):
+            return False
+        if t >= self.next_batt_check:
+            self.next_batt_check = t + 2.0
+            path = plan_to(self.team.fused().state(), self.res, self.pos, self.home, self.cfg.planner,
+                           self.geofence, self.visited)
+            self.home_len = (np.linalg.norm(np.diff(path, axis=0), axis=1).sum() if path is not None
+                             else 2 * np.linalg.norm(self.pos - self.home))
+        # speed this drone actually averages in this building (braking, corners, traffic)
+        cruise = max(0.35, min(self.avg_speed, 0.8 * self.cfg.quad.max_speed))
+        need = self.home_len / cruise * (1 + b.speed_cost) * b.margin + b.reserve * b.endurance + 2.0
+        return self.energy < need
 
     def _needs_report_trip(self, t):
         if t - self.base_link_t <= self.cfg.base_link_fresh:
@@ -179,6 +291,18 @@ class Drone:
             if t < self.active_at:
                 return
             self.mode = "explore"
+            self.energy = self.cfg.battery.endurance          # fresh pack
+        if self._battery_says_go_home(t):
+            self.mode = "return"
+            self.batt_return = True
+            self.n_battery_returns += 1
+            self.goal_xy = None
+            self._plan_home(t)
+            return
+        if self.role == "relay" and self.mode in ("explore", "relay"):
+            self.mode = "relay"
+            self._relay_think(t)
+            return
         teammates = []
         if claims is None:
             fresh = [p for p in self._fresh_peers(t) if p["mode"] == "explore"] if self.cfg.coordinate else []
@@ -203,8 +327,16 @@ class Drone:
             return
         if self.mode == "return":
             if self.follower.done(self.pos) or np.linalg.norm(self.pos - self.home) < self.cfg.land_radius:
-                self.mode = "landed"
                 self.follower.clear()
+                if self.batt_return and self.cfg.battery.swap_time is not None:
+                    # pack swap at the entry, then back to work
+                    self.mode = "waiting"
+                    self.active_at = t + self.cfg.battery.swap_time
+                    self.batt_return = False
+                    self.n_relaunches += 1
+                    self.state.vel[:] = 0
+                else:
+                    self.mode = "landed"
             elif t >= self.next_plan:
                 self._plan_home(t)
             return
@@ -317,6 +449,15 @@ class Drone:
         a = self.follower.command(self.pos, self.state.vel, obstacles)
         old = self.true_pos.copy()
         self.state, hit = step_quad(self.state, a, self.cfg.quad, dt, world, self.rng)
+        if self.mode in ("explore", "return", "report", "relay"):
+            self.avg_speed += 0.002 * (np.linalg.norm(self.state.vel) - self.avg_speed)   # ~25 s window
+        if self.cfg.battery.enabled:
+            sp = np.linalg.norm(self.state.vel) / self.cfg.quad.max_speed
+            self.energy -= dt * (1 + self.cfg.battery.speed_cost * sp * sp)
+            if self.energy <= 0:              # pack empty: the drone comes down where it is
+                self.alive = False
+                self.mode = "dead"
+                self.battery_dead = True
         if self.cfg.loc.drift:
             self.est = self.est + self.odom.measure(self.state.vel, dt) * dt
         else:

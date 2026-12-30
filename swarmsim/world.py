@@ -27,6 +27,7 @@ class WorldConfig:
     door_width: float = 1.4
     collapse: float = 0.5        # 0 = intact, 1 = badly collapsed
     n_victims: int = 8
+    n_decoys: int = 4            # warm objects that fool a thermal camera (hot pipes, embers, engines)
     n_starts: int = 6
     clearance: float = 0.4       # reachability: gaps narrower than ~0.8 m count as blocked (conservative,
                                  # leaves room for map noise; the planner itself needs ~0.6 m)
@@ -41,6 +42,7 @@ class World:
     starts: np.ndarray           # (K, 2) meters, take-off spots just inside the entry
     reachable: np.ndarray        # bool [H, W], centers a drone of `clearance` radius can reach
     target: np.ndarray           # bool [H, W], free area that counts toward coverage
+    decoys: np.ndarray = field(repr=False, default=None)     # (M, 2) meters, warm non-victims
     footprint: np.ndarray = field(repr=False, default=None)  # bool [H, W], building outline incl. walls.
                                  # Drones get this as prior knowledge (responders know the address),
                                  # and use it as a geofence so they search inside, not the parking lot.
@@ -242,7 +244,20 @@ def _try_generate(cfg, rng):
                 victims.append(p)
     victims = (np.array(victims, dtype=float)[:, ::-1] + 0.5) * res
 
+    # decoys: drawn from their own random stream so adding them doesn't move anything else
+    drng = np.random.default_rng([cfg.seed, 31337])
+    decoys = []
+    for i in drng.permutation(len(other)):
+        if len(decoys) >= cfg.n_decoys:
+            break
+        p = other[i]
+        vic_cells = (victims[:, ::-1] / res).astype(int)
+        if all(np.hypot(*(p - q)) * res > 3.0 for q in list(vic_cells) + decoys):
+            decoys.append(p)
+    decoys = (np.array(decoys, dtype=float).reshape(-1, 2)[:, ::-1] + 0.5) * res
+
     footprint = np.zeros_like(occ)
     footprint[by0:by1, bx0:bx1] = True
     return World(cfg=cfg, occ=occ, victims=victims, starts=starts,
-                 reachable=reachable, target=target, rubble=rubble, footprint=footprint)
+                 reachable=reachable, target=target, rubble=rubble, footprint=footprint,
+                 decoys=decoys)

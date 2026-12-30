@@ -97,7 +97,7 @@ def video(result, path, fps=20):
                 trails[i].set_data(h[:, 0], h[:, 1])
                 dots[i].set_data([f.poses[i, 0]], [f.poses[i, 1]])
                 dots[i].set_marker("o" if alive else "x")
-                p = f.paths[i] if f.modes[i] in ("explore", "return") else None
+                p = f.paths[i] if f.modes[i] in ("explore", "return", "report", "relay") else None
                 lines[i].set_data(*(p.T if p is not None else ([], [])))
             for ln in link_lines:
                 ln.remove()

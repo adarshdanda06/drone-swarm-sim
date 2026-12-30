@@ -60,6 +60,9 @@ class ThermalConfig:
     max_range: float = 4.0
     p_detect_near: float = 0.6   # per scan, at zero range; falls off linearly to 0 at max_range
     loc_noise: float = 0.15      # meters, error on the reported position
+    decoy_detect: float = 0.5    # decoys show up this much less often than people
+    person_score: tuple = (0.72, 0.15)   # mean, std of the "looks like a person" score for a victim
+    decoy_score: tuple = (0.42, 0.15)    # ... and for a warm decoy
 
 
 def thermal_detect(world, pos, cfg: ThermalConfig, rng):
@@ -70,4 +73,23 @@ def thermal_detect(world, pos, cfg: ThermalConfig, rng):
         p = cfg.p_detect_near * (1 - d[i] / cfg.max_range)
         if rng.random() < p and line_of_sight(world, pos, world.victims[i]):
             out.append((int(i), world.victims[i] + rng.normal(0, cfg.loc_noise, 2)))
+    return out
+
+
+def thermal_blobs(world, pos, cfg: ThermalConfig, rng):
+    """What a real thermal pipeline would output: warm blobs with a position and a
+    "looks like a person" score, and no idea which object they came from.
+    Returns list of (xy, score, truth) where truth is ("victim", i) or ("decoy", j) and is
+    used ONLY by the evaluator."""
+    out = []
+    sources = [("victim", i, v, 1.0, cfg.person_score) for i, v in enumerate(world.victims)]
+    if world.decoys is not None:
+        sources += [("decoy", j, v, cfg.decoy_detect, cfg.decoy_score) for j, v in enumerate(world.decoys)]
+    for kind, i, v, scale, (mu, sd) in sources:
+        d = np.linalg.norm(v - pos)
+        if d >= cfg.max_range:
+            continue
+        p = scale * cfg.p_detect_near * (1 - d / cfg.max_range)
+        if rng.random() < p and line_of_sight(world, pos, v):
+            out.append((v + rng.normal(0, cfg.loc_noise, 2), float(np.clip(rng.normal(mu, sd), 0, 1)), (kind, i)))
     return out

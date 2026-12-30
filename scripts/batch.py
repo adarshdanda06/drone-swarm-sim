@@ -5,7 +5,8 @@ from multiprocessing import Pool
 from common import new_run, save_json, index_add
 from swarmsim.world import WorldConfig
 from swarmsim.sim import SimConfig, run_episode
-from swarmsim.agent import DroneConfig
+from swarmsim.agent import DroneConfig, BatteryConfig
+from swarmsim.tracks import TrackConfig
 from swarmsim.comms import CommsConfig
 from swarmsim.localization import LocalizationConfig
 
@@ -24,6 +25,12 @@ ap.add_argument("--wall-db", type=float, default=None, help="radio loss per wall
 ap.add_argument("--drift", action="store_true", help="odometry drift (milestone 4)")
 ap.add_argument("--no-match", action="store_true", help="with --drift: turn scan matching off")
 ap.add_argument("--bias", type=float, default=None, help="with --drift: max odometry velocity bias (m/s)")
+ap.add_argument("--battery", type=float, default=None, help="pack endurance in seconds (battery model on)")
+ap.add_argument("--no-safe-return", action="store_true", help="with --battery: no turn-back rule (ablation)")
+ap.add_argument("--no-swap", action="store_true", help="with --battery: no pack swap and relaunch")
+ap.add_argument("--min-hits", type=int, default=None, help="detections needed to confirm a victim report")
+ap.add_argument("--score-th", type=float, default=None, help="mean person score needed to confirm")
+ap.add_argument("--relays", type=int, default=0, help="how many of the drones act as radio relays")
 ap.add_argument("--name", default=None)
 a = ap.parse_args()
 lo, hi = map(int, a.seeds.split("-"))
@@ -37,7 +44,14 @@ def one(seed):
         lc.bias_max = a.bias
     dc = DroneConfig(search_aware=not a.lidar_only, coordinate=not a.no_coord,
                      allocation="auction" if a.auction else "claims",
-                     report_policy="return" if a.report else "none", loc=lc)
+                     report_policy="return" if a.report else "none", loc=lc,
+                     battery=BatteryConfig(enabled=a.battery is not None, endurance=a.battery or 300.0,
+                                           safe_return=not a.no_safe_return,
+                                           swap_time=None if a.no_swap else 45.0))
+    if a.min_hits is not None:
+        dc.tracks.min_hits = a.min_hits
+    if a.score_th is not None:
+        dc.tracks.score_threshold = a.score_th
     cc = CommsConfig(model=a.comms)
     if a.wall_db is not None:
         cc.wall_dB = a.wall_db
@@ -45,7 +59,8 @@ def one(seed):
     who = frng.choice(a.drones, size=min(a.fail_k, a.drones), replace=False)
     fails = tuple((int(i), float(frng.uniform(30, 150))) for i in who)
     r = run_episode(WorldConfig(seed=seed, collapse=a.collapse),
-                    SimConfig(n_drones=a.drones, t_max=a.t_max, seed=seed, comms=cc, failures=fails), dc)
+                    SimConfig(n_drones=a.drones, t_max=a.t_max, seed=seed, comms=cc, failures=fails,
+                              n_relays=a.relays), dc)
     ser = r["series"][::5]                    # every 5 s, for mean curves
     curves = {k: [row[k] for row in ser] for k in ("t", "coverage", "base_coverage", "victims", "victims_at_base")}
     return {"seed": seed, **r["metrics"], "curves": curves}
@@ -56,6 +71,7 @@ if __name__ == "__main__":
     tag = (f"batch-d{a.drones}-{a.comms}{'-nocoord' if a.no_coord else ''}{'-auction' if a.auction else ''}{'-lidaronly' if a.lidar_only else ''}"
            f"{'-report' if a.report else ''}{f'-fail{a.fail_k}' if a.fail_k else ''}"
            f"{f'-wall{a.wall_db:g}' if a.wall_db is not None else ''}"
+           f"{(f'-batt{a.battery:g}' + ('-nosafe' if a.no_safe_return else '') + ('-noswap' if a.no_swap else '')) if a.battery else ''}"
            f"{('-drift' + ('-nomatch' if a.no_match else '') + (f'-bias{a.bias:g}' if a.bias is not None else '')) if a.drift else ''}")
     run_id, path = new_run(a.name or tag, cfg)
     with Pool(min(4, len(seeds))) as p:
@@ -71,6 +87,9 @@ if __name__ == "__main__":
                                  "victims_at_base", "t_cov50", "t_cov90", "t_base90", "t_all_victims",
                                  "t_all_at_base", "collisions", "drone_conflict_steps", "distance_m",
                                  "radio_kB", "report_trips", "mean_links", "victim_delivery_delay",
+                                 "battery_returns", "relaunches", "battery_deaths",
+                                 "reports_recall", "reports_precision", "base_reports_recall",
+                                 "base_reports_precision", "base_false_reports",
                                  "pose_err_mean", "pose_err_max", "map_false_occ", "victim_loc_err",
                                  "sim_time", "wall_time_s"]}
     summ["config"] = a.name or tag
