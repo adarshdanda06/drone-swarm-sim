@@ -24,6 +24,30 @@ def bar(R, key, field):
     return {"mean": v, "sem": None}
 
 
+def write_csv(data):
+    """Long-format CSVs of the same numbers, for other dashboards and notebooks."""
+    import csv
+    out = os.path.join(DOCS, "data")
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, "curves.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["chart", "series", "t", "value"])
+        for chart in ("team", "team_victims", "comms"):
+            for name, s in data[chart].items():
+                if s:
+                    for t, y in zip(s["t"], s["y"]):
+                        w.writerow([chart, name, t, y])
+    with open(os.path.join(out, "bars.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["chart", "group", "series", "mean", "sem"])
+        for chart, groups in (("alloc", data["alloc"]), ("scale", data["scale"]), ("battery", data["battery"])):
+            for g, d in groups.items():
+                for name, b in d.items():
+                    if b:
+                        w.writerow([chart, g, name, round(b["mean"], 4), "" if b["sem"] is None else round(b["sem"], 4)])
+    print("wrote docs/data/curves.csv, docs/data/bars.csv")
+
+
 def main():
     R = load()
     data = {
@@ -43,6 +67,7 @@ def main():
                         "deaths_norule": bar(R, f"batch-d4-perfect-batt{e}-nosafe-noswap", "battery_deaths")}
                     for e in (120, 180, 300)},
     }
+    write_csv(data)
     html = TEMPLATE.replace("__DATA__", json.dumps(data))
     open(os.path.join(DOCS, "dashboard.html"), "w").write(html)
     print("wrote docs/dashboard.html")

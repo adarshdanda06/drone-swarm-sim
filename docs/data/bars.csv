@@ -1,0 +1,32 @@
+chart,group,series,mean,sem
+alloc,2,shared maps only,188.723,13.284
+alloc,2,goal claims,152.243,8.9
+alloc,2,greedy auction,154.733,7.811
+alloc,4,shared maps only,129.787,10.495
+alloc,4,goal claims,121.043,8.143
+alloc,4,greedy auction,115.917,6.693
+alloc,6,shared maps only,114.35,6.765
+alloc,6,goal claims,118.463,4.682
+alloc,6,greedy auction,101.006,5.066
+scale,2,t90,263.125,19.417
+scale,2,radio,15681.362,1671.349
+scale,4,t90,174.9,25.614
+scale,4,radio,49396.938,7083.01
+scale,6,t90,148.15,16.132
+scale,6,radio,106633.288,13754.016
+scale,8,t90,134.412,21.724
+scale,8,radio,185465.4,28509.314
+scale,10,t90,132.037,18.084
+scale,10,radio,304444.925,44836.403
+battery,120,turn-back rule,0.765,0.038
+battery,120,no rule,0.88,0.028
+battery,120,deaths_rule,0,0.0
+battery,120,deaths_norule,4,0.0
+battery,180,turn-back rule,0.937,0.025
+battery,180,no rule,0.987,0.004
+battery,180,deaths_rule,0,0.0
+battery,180,deaths_norule,4,0.0
+battery,300,turn-back rule,0.992,0.002
+battery,300,no rule,0.991,0.002
+battery,300,deaths_rule,0,0.0
+battery,300,deaths_norule,1.625,0.653

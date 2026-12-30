@@ -1,0 +1,1574 @@
+chart,series,t,value
+team,1 drone,0,0.0735
+team,1 drone,5,0.1195
+team,1 drone,10,0.1565
+team,1 drone,15,0.1797
+team,1 drone,20,0.2114
+team,1 drone,25,0.2463
+team,1 drone,30,0.2738
+team,1 drone,35,0.2968
+team,1 drone,40,0.3183
+team,1 drone,45,0.3443
+team,1 drone,50,0.3656
+team,1 drone,55,0.3842
+team,1 drone,60,0.4011
+team,1 drone,65,0.4227
+team,1 drone,70,0.4437
+team,1 drone,75,0.4589
+team,1 drone,80,0.4781
+team,1 drone,85,0.4904
+team,1 drone,90,0.5043
+team,1 drone,95,0.511
+team,1 drone,100,0.5218
+team,1 drone,105,0.5358
+team,1 drone,110,0.5523
+team,1 drone,115,0.5704
+team,1 drone,120,0.5868
+team,1 drone,125,0.5966
+team,1 drone,130,0.606
+team,1 drone,135,0.6178
+team,1 drone,140,0.631
+team,1 drone,145,0.6344
+team,1 drone,150,0.641
+team,1 drone,155,0.6516
+team,1 drone,160,0.655
+team,1 drone,165,0.6556
+team,1 drone,170,0.6559
+team,1 drone,175,0.6562
+team,1 drone,180,0.6563
+team,1 drone,185,0.6609
+team,1 drone,190,0.6724
+team,1 drone,195,0.6788
+team,1 drone,200,0.6853
+team,1 drone,205,0.6907
+team,1 drone,210,0.6966
+team,1 drone,215,0.7032
+team,1 drone,220,0.7112
+team,1 drone,225,0.7141
+team,1 drone,230,0.7149
+team,1 drone,235,0.7151
+team,1 drone,240,0.7252
+team,1 drone,245,0.7326
+team,1 drone,250,0.7422
+team,1 drone,255,0.7584
+team,1 drone,260,0.7605
+team,1 drone,265,0.7687
+team,1 drone,270,0.7785
+team,1 drone,275,0.7891
+team,1 drone,280,0.8006
+team,1 drone,285,0.8101
+team,1 drone,290,0.8246
+team,1 drone,295,0.8399
+team,1 drone,300,0.8464
+team,1 drone,305,0.852
+team,1 drone,310,0.8561
+team,1 drone,315,0.8593
+team,1 drone,320,0.8616
+team,1 drone,325,0.8623
+team,1 drone,330,0.863
+team,1 drone,335,0.866
+team,1 drone,340,0.8682
+team,1 drone,345,0.8712
+team,1 drone,350,0.8798
+team,1 drone,355,0.8825
+team,1 drone,360,0.8847
+team,1 drone,365,0.888
+team,1 drone,370,0.8914
+team,1 drone,375,0.892
+team,1 drone,380,0.8941
+team,1 drone,385,0.8941
+team,1 drone,390,0.8944
+team,1 drone,395,0.8945
+team,1 drone,400,0.8946
+team,1 drone,405,0.8948
+team,1 drone,410,0.8953
+team,1 drone,415,0.8953
+team,1 drone,420,0.8959
+team,1 drone,425,0.9002
+team,1 drone,430,0.9055
+team,1 drone,435,0.9123
+team,1 drone,440,0.9171
+team,1 drone,445,0.9263
+team,1 drone,450,0.9289
+team,1 drone,455,0.9294
+team,1 drone,460,0.9295
+team,1 drone,465,0.9324
+team,1 drone,470,0.9352
+team,1 drone,475,0.9409
+team,1 drone,480,0.9453
+team,1 drone,485,0.9469
+team,1 drone,490,0.947
+team,1 drone,495,0.9523
+team,1 drone,500,0.9581
+team,1 drone,505,0.96
+team,1 drone,510,0.961
+team,1 drone,515,0.9619
+team,1 drone,520,0.9622
+team,1 drone,525,0.9621
+team,1 drone,530,0.9626
+team,1 drone,535,0.9657
+team,1 drone,540,0.9746
+team,1 drone,545,0.9784
+team,1 drone,550,0.979
+team,1 drone,555,0.9816
+team,1 drone,560,0.9817
+team,1 drone,565,0.9818
+team,1 drone,570,0.9842
+team,1 drone,575,0.9846
+team,1 drone,580,0.9847
+team,1 drone,585,0.9847
+team,1 drone,590,0.9846
+team,1 drone,595,0.9847
+team,1 drone,600,0.9847
+team,2 drones,0,0.0735
+team,2 drones,5,0.1226
+team,2 drones,10,0.191
+team,2 drones,15,0.2577
+team,2 drones,20,0.2962
+team,2 drones,25,0.3425
+team,2 drones,30,0.376
+team,2 drones,35,0.4125
+team,2 drones,40,0.4614
+team,2 drones,45,0.4964
+team,2 drones,50,0.5272
+team,2 drones,55,0.5506
+team,2 drones,60,0.564
+team,2 drones,65,0.5796
+team,2 drones,70,0.6007
+team,2 drones,75,0.6168
+team,2 drones,80,0.6298
+team,2 drones,85,0.6583
+team,2 drones,90,0.6903
+team,2 drones,95,0.7096
+team,2 drones,100,0.7232
+team,2 drones,105,0.7409
+team,2 drones,110,0.7647
+team,2 drones,115,0.7821
+team,2 drones,120,0.8013
+team,2 drones,125,0.8173
+team,2 drones,130,0.8399
+team,2 drones,135,0.8601
+team,2 drones,140,0.8717
+team,2 drones,145,0.8933
+team,2 drones,150,0.9137
+team,2 drones,155,0.9274
+team,2 drones,160,0.9435
+team,2 drones,165,0.9474
+team,2 drones,170,0.9502
+team,2 drones,175,0.9567
+team,2 drones,180,0.9613
+team,2 drones,185,0.9646
+team,2 drones,190,0.968
+team,2 drones,195,0.9698
+team,2 drones,200,0.9701
+team,2 drones,205,0.9701
+team,2 drones,210,0.9701
+team,2 drones,215,0.9702
+team,2 drones,220,0.9703
+team,2 drones,225,0.9704
+team,2 drones,230,0.9703
+team,2 drones,235,0.9727
+team,2 drones,240,0.9759
+team,2 drones,245,0.9797
+team,2 drones,250,0.985
+team,2 drones,255,0.9851
+team,2 drones,260,0.9852
+team,2 drones,265,0.9869
+team,2 drones,270,0.9874
+team,2 drones,275,0.988
+team,2 drones,280,0.9911
+team,2 drones,285,0.9912
+team,2 drones,290,0.9914
+team,2 drones,295,0.9914
+team,2 drones,300,0.9914
+team,2 drones,305,0.9914
+team,2 drones,310,0.9914
+team,2 drones,315,0.9914
+team,2 drones,320,0.9914
+team,2 drones,325,0.9917
+team,2 drones,330,0.9917
+team,2 drones,335,0.9917
+team,2 drones,340,0.9917
+team,2 drones,345,0.9917
+team,2 drones,350,0.9917
+team,2 drones,355,0.9917
+team,2 drones,360,0.9917
+team,2 drones,365,0.9917
+team,2 drones,370,0.9917
+team,2 drones,375,0.9917
+team,2 drones,380,0.9917
+team,2 drones,385,0.9917
+team,2 drones,390,0.9917
+team,2 drones,395,0.9917
+team,2 drones,400,0.9917
+team,2 drones,405,0.9917
+team,2 drones,410,0.9917
+team,2 drones,415,0.9917
+team,2 drones,420,0.9917
+team,2 drones,425,0.9917
+team,2 drones,430,0.9917
+team,2 drones,435,0.9917
+team,2 drones,440,0.9917
+team,2 drones,445,0.9917
+team,2 drones,450,0.9917
+team,2 drones,455,0.9917
+team,2 drones,460,0.9917
+team,2 drones,465,0.9917
+team,2 drones,470,0.9917
+team,2 drones,475,0.9917
+team,2 drones,480,0.9917
+team,2 drones,485,0.9917
+team,2 drones,490,0.9917
+team,2 drones,495,0.9917
+team,2 drones,500,0.9917
+team,2 drones,505,0.9917
+team,2 drones,510,0.9917
+team,2 drones,515,0.9917
+team,2 drones,520,0.9917
+team,2 drones,525,0.9917
+team,2 drones,530,0.9917
+team,2 drones,535,0.9917
+team,2 drones,540,0.9917
+team,2 drones,545,0.9917
+team,2 drones,550,0.9917
+team,2 drones,555,0.9917
+team,2 drones,560,0.9917
+team,2 drones,565,0.9917
+team,2 drones,570,0.9917
+team,2 drones,575,0.9917
+team,2 drones,580,0.9917
+team,2 drones,585,0.9917
+team,2 drones,590,0.9917
+team,2 drones,595,0.9917
+team,2 drones,600,0.9917
+team,4 drones,0,0.0735
+team,4 drones,5,0.1226
+team,4 drones,10,0.1909
+team,4 drones,15,0.2555
+team,4 drones,20,0.305
+team,4 drones,25,0.3808
+team,4 drones,30,0.4264
+team,4 drones,35,0.4758
+team,4 drones,40,0.5226
+team,4 drones,45,0.5442
+team,4 drones,50,0.568
+team,4 drones,55,0.5978
+team,4 drones,60,0.6429
+team,4 drones,65,0.672
+team,4 drones,70,0.6932
+team,4 drones,75,0.7215
+team,4 drones,80,0.7492
+team,4 drones,85,0.7655
+team,4 drones,90,0.776
+team,4 drones,95,0.787
+team,4 drones,100,0.8037
+team,4 drones,105,0.8254
+team,4 drones,110,0.8542
+team,4 drones,115,0.8924
+team,4 drones,120,0.9145
+team,4 drones,125,0.9276
+team,4 drones,130,0.9396
+team,4 drones,135,0.9461
+team,4 drones,140,0.9601
+team,4 drones,145,0.9733
+team,4 drones,150,0.9771
+team,4 drones,155,0.9817
+team,4 drones,160,0.9846
+team,4 drones,165,0.9867
+team,4 drones,170,0.9872
+team,4 drones,175,0.9872
+team,4 drones,180,0.9876
+team,4 drones,185,0.988
+team,4 drones,190,0.9897
+team,4 drones,195,0.9899
+team,4 drones,200,0.9906
+team,4 drones,205,0.9908
+team,4 drones,210,0.9908
+team,4 drones,215,0.9908
+team,4 drones,220,0.9908
+team,4 drones,225,0.9908
+team,4 drones,230,0.9908
+team,4 drones,235,0.9908
+team,4 drones,240,0.9911
+team,4 drones,245,0.9911
+team,4 drones,250,0.9911
+team,4 drones,255,0.9911
+team,4 drones,260,0.9912
+team,4 drones,265,0.9914
+team,4 drones,270,0.9914
+team,4 drones,275,0.9914
+team,4 drones,280,0.9914
+team,4 drones,285,0.9914
+team,4 drones,290,0.9914
+team,4 drones,295,0.9914
+team,4 drones,300,0.9914
+team,4 drones,305,0.9915
+team,4 drones,310,0.9915
+team,4 drones,315,0.9915
+team,4 drones,320,0.9915
+team,4 drones,325,0.9915
+team,4 drones,330,0.9915
+team,4 drones,335,0.9915
+team,4 drones,340,0.9915
+team,4 drones,345,0.9915
+team,4 drones,350,0.9915
+team,4 drones,355,0.9915
+team,4 drones,360,0.9915
+team,4 drones,365,0.9915
+team,4 drones,370,0.9915
+team,4 drones,375,0.9915
+team,4 drones,380,0.9915
+team,4 drones,385,0.9915
+team,4 drones,390,0.9915
+team,4 drones,395,0.9915
+team,4 drones,400,0.9915
+team,4 drones,405,0.9915
+team,4 drones,410,0.9915
+team,4 drones,415,0.9915
+team,4 drones,420,0.9915
+team,4 drones,425,0.9915
+team,4 drones,430,0.9915
+team,4 drones,435,0.9915
+team,4 drones,440,0.9915
+team,4 drones,445,0.9915
+team,4 drones,450,0.9915
+team,4 drones,455,0.9915
+team,4 drones,460,0.9915
+team,4 drones,465,0.9915
+team,4 drones,470,0.9915
+team,4 drones,475,0.9915
+team,4 drones,480,0.9915
+team,4 drones,485,0.9915
+team,4 drones,490,0.9915
+team,4 drones,495,0.9915
+team,4 drones,500,0.9915
+team,4 drones,505,0.9915
+team,4 drones,510,0.9915
+team,4 drones,515,0.9915
+team,4 drones,520,0.9915
+team,4 drones,525,0.9915
+team,4 drones,530,0.9915
+team,4 drones,535,0.9915
+team,4 drones,540,0.9915
+team,4 drones,545,0.9915
+team,4 drones,550,0.9915
+team,4 drones,555,0.9915
+team,4 drones,560,0.9915
+team,4 drones,565,0.9915
+team,4 drones,570,0.9915
+team,4 drones,575,0.9915
+team,4 drones,580,0.9915
+team,4 drones,585,0.9915
+team,4 drones,590,0.9915
+team,4 drones,595,0.9915
+team,4 drones,600,0.9915
+team,6 drones,0,0.0735
+team,6 drones,5,0.1226
+team,6 drones,10,0.1909
+team,6 drones,15,0.2552
+team,6 drones,20,0.2921
+team,6 drones,25,0.3376
+team,6 drones,30,0.3955
+team,6 drones,35,0.436
+team,6 drones,40,0.4725
+team,6 drones,45,0.5051
+team,6 drones,50,0.5327
+team,6 drones,55,0.5704
+team,6 drones,60,0.6061
+team,6 drones,65,0.6428
+team,6 drones,70,0.6713
+team,6 drones,75,0.7055
+team,6 drones,80,0.7391
+team,6 drones,85,0.7716
+team,6 drones,90,0.818
+team,6 drones,95,0.8551
+team,6 drones,100,0.8698
+team,6 drones,105,0.8813
+team,6 drones,110,0.8904
+team,6 drones,115,0.9036
+team,6 drones,120,0.9182
+team,6 drones,125,0.9363
+team,6 drones,130,0.9595
+team,6 drones,135,0.9669
+team,6 drones,140,0.9718
+team,6 drones,145,0.9743
+team,6 drones,150,0.9806
+team,6 drones,155,0.9828
+team,6 drones,160,0.9888
+team,6 drones,165,0.9901
+team,6 drones,170,0.9906
+team,6 drones,175,0.9912
+team,6 drones,180,0.9912
+team,6 drones,185,0.9912
+team,6 drones,190,0.9912
+team,6 drones,195,0.9912
+team,6 drones,200,0.9912
+team,6 drones,205,0.9917
+team,6 drones,210,0.992
+team,6 drones,215,0.992
+team,6 drones,220,0.992
+team,6 drones,225,0.992
+team,6 drones,230,0.992
+team,6 drones,235,0.992
+team,6 drones,240,0.992
+team,6 drones,245,0.992
+team,6 drones,250,0.992
+team,6 drones,255,0.992
+team,6 drones,260,0.992
+team,6 drones,265,0.992
+team,6 drones,270,0.992
+team,6 drones,275,0.992
+team,6 drones,280,0.992
+team,6 drones,285,0.992
+team,6 drones,290,0.992
+team,6 drones,295,0.992
+team,6 drones,300,0.992
+team,6 drones,305,0.992
+team,6 drones,310,0.992
+team,6 drones,315,0.992
+team,6 drones,320,0.992
+team,6 drones,325,0.992
+team,6 drones,330,0.992
+team,6 drones,335,0.992
+team,6 drones,340,0.992
+team,6 drones,345,0.992
+team,6 drones,350,0.992
+team,6 drones,355,0.992
+team,6 drones,360,0.992
+team,6 drones,365,0.992
+team,6 drones,370,0.992
+team,6 drones,375,0.992
+team,6 drones,380,0.992
+team,6 drones,385,0.992
+team,6 drones,390,0.992
+team,6 drones,395,0.992
+team,6 drones,400,0.992
+team,6 drones,405,0.992
+team,6 drones,410,0.992
+team,6 drones,415,0.992
+team,6 drones,420,0.992
+team,6 drones,425,0.992
+team,6 drones,430,0.992
+team,6 drones,435,0.992
+team,6 drones,440,0.992
+team,6 drones,445,0.992
+team,6 drones,450,0.992
+team,6 drones,455,0.992
+team,6 drones,460,0.992
+team,6 drones,465,0.992
+team,6 drones,470,0.992
+team,6 drones,475,0.992
+team,6 drones,480,0.992
+team,6 drones,485,0.992
+team,6 drones,490,0.992
+team,6 drones,495,0.992
+team,6 drones,500,0.992
+team,6 drones,505,0.992
+team,6 drones,510,0.992
+team,6 drones,515,0.992
+team,6 drones,520,0.992
+team,6 drones,525,0.992
+team,6 drones,530,0.992
+team,6 drones,535,0.992
+team,6 drones,540,0.992
+team,6 drones,545,0.992
+team,6 drones,550,0.992
+team,6 drones,555,0.992
+team,6 drones,560,0.992
+team,6 drones,565,0.992
+team,6 drones,570,0.992
+team,6 drones,575,0.992
+team,6 drones,580,0.992
+team,6 drones,585,0.992
+team,6 drones,590,0.992
+team,6 drones,595,0.992
+team,6 drones,600,0.992
+team_victims,1 drone,0,0.0
+team_victims,1 drone,5,0.0
+team_victims,1 drone,10,0.0
+team_victims,1 drone,15,0.0469
+team_victims,1 drone,20,0.0469
+team_victims,1 drone,25,0.0938
+team_victims,1 drone,30,0.1094
+team_victims,1 drone,35,0.1094
+team_victims,1 drone,40,0.1248
+team_victims,1 drone,45,0.1559
+team_victims,1 drone,50,0.1562
+team_victims,1 drone,55,0.1872
+team_victims,1 drone,60,0.1875
+team_victims,1 drone,65,0.1875
+team_victims,1 drone,70,0.203
+team_victims,1 drone,75,0.2031
+team_victims,1 drone,80,0.2031
+team_victims,1 drone,85,0.2186
+team_victims,1 drone,90,0.2652
+team_victims,1 drone,95,0.2811
+team_victims,1 drone,100,0.2812
+team_victims,1 drone,105,0.2967
+team_victims,1 drone,110,0.3278
+team_victims,1 drone,115,0.3591
+team_victims,1 drone,120,0.3748
+team_victims,1 drone,125,0.3905
+team_victims,1 drone,130,0.4061
+team_victims,1 drone,135,0.4217
+team_victims,1 drone,140,0.4373
+team_victims,1 drone,145,0.4375
+team_victims,1 drone,150,0.453
+team_victims,1 drone,155,0.4688
+team_victims,1 drone,160,0.4844
+team_victims,1 drone,165,0.4844
+team_victims,1 drone,170,0.4844
+team_victims,1 drone,175,0.4844
+team_victims,1 drone,180,0.5
+team_victims,1 drone,185,0.5
+team_victims,1 drone,190,0.5312
+team_victims,1 drone,195,0.5469
+team_victims,1 drone,200,0.5625
+team_victims,1 drone,205,0.5938
+team_victims,1 drone,210,0.5938
+team_victims,1 drone,215,0.6094
+team_victims,1 drone,220,0.6094
+team_victims,1 drone,225,0.625
+team_victims,1 drone,230,0.6406
+team_victims,1 drone,235,0.6406
+team_victims,1 drone,240,0.6406
+team_victims,1 drone,245,0.6562
+team_victims,1 drone,250,0.6562
+team_victims,1 drone,255,0.6562
+team_victims,1 drone,260,0.6562
+team_victims,1 drone,265,0.6719
+team_victims,1 drone,270,0.6875
+team_victims,1 drone,275,0.6875
+team_victims,1 drone,280,0.7031
+team_victims,1 drone,285,0.7188
+team_victims,1 drone,290,0.7188
+team_victims,1 drone,295,0.75
+team_victims,1 drone,300,0.75
+team_victims,1 drone,305,0.75
+team_victims,1 drone,310,0.75
+team_victims,1 drone,315,0.75
+team_victims,1 drone,320,0.75
+team_victims,1 drone,325,0.75
+team_victims,1 drone,330,0.7656
+team_victims,1 drone,335,0.7656
+team_victims,1 drone,340,0.7656
+team_victims,1 drone,345,0.7656
+team_victims,1 drone,350,0.7812
+team_victims,1 drone,355,0.7812
+team_victims,1 drone,360,0.8125
+team_victims,1 drone,365,0.8125
+team_victims,1 drone,370,0.8125
+team_victims,1 drone,375,0.8125
+team_victims,1 drone,380,0.8281
+team_victims,1 drone,385,0.8281
+team_victims,1 drone,390,0.8438
+team_victims,1 drone,395,0.8438
+team_victims,1 drone,400,0.8438
+team_victims,1 drone,405,0.8438
+team_victims,1 drone,410,0.8438
+team_victims,1 drone,415,0.8438
+team_victims,1 drone,420,0.8438
+team_victims,1 drone,425,0.8438
+team_victims,1 drone,430,0.8438
+team_victims,1 drone,435,0.8594
+team_victims,1 drone,440,0.875
+team_victims,1 drone,445,0.875
+team_victims,1 drone,450,0.8906
+team_victims,1 drone,455,0.8906
+team_victims,1 drone,460,0.8906
+team_victims,1 drone,465,0.8906
+team_victims,1 drone,470,0.8906
+team_victims,1 drone,475,0.8906
+team_victims,1 drone,480,0.8906
+team_victims,1 drone,485,0.8906
+team_victims,1 drone,490,0.8906
+team_victims,1 drone,495,0.8906
+team_victims,1 drone,500,0.8906
+team_victims,1 drone,505,0.9062
+team_victims,1 drone,510,0.9219
+team_victims,1 drone,515,0.9219
+team_victims,1 drone,520,0.9219
+team_victims,1 drone,525,0.9219
+team_victims,1 drone,530,0.9219
+team_victims,1 drone,535,0.9219
+team_victims,1 drone,540,0.9375
+team_victims,1 drone,545,0.9375
+team_victims,1 drone,550,0.9375
+team_victims,1 drone,555,0.9375
+team_victims,1 drone,560,0.9375
+team_victims,1 drone,565,0.9375
+team_victims,1 drone,570,0.9375
+team_victims,1 drone,575,0.9375
+team_victims,1 drone,580,0.9375
+team_victims,1 drone,585,0.9375
+team_victims,1 drone,590,0.9375
+team_victims,1 drone,595,0.9375
+team_victims,1 drone,600,0.9375
+team_victims,2 drones,0,0.0
+team_victims,2 drones,5,0.0
+team_victims,2 drones,10,0.0
+team_victims,2 drones,15,0.0625
+team_victims,2 drones,20,0.0781
+team_victims,2 drones,25,0.125
+team_victims,2 drones,30,0.1562
+team_victims,2 drones,35,0.1719
+team_victims,2 drones,40,0.2492
+team_victims,2 drones,45,0.2964
+team_victims,2 drones,50,0.3278
+team_victims,2 drones,55,0.4055
+team_victims,2 drones,60,0.4372
+team_victims,2 drones,65,0.4375
+team_victims,2 drones,70,0.453
+team_victims,2 drones,75,0.4686
+team_victims,2 drones,80,0.4688
+team_victims,2 drones,85,0.4997
+team_victims,2 drones,90,0.5309
+team_victims,2 drones,95,0.5622
+team_victims,2 drones,100,0.6244
+team_victims,2 drones,105,0.625
+team_victims,2 drones,110,0.6869
+team_victims,2 drones,115,0.703
+team_victims,2 drones,120,0.7186
+team_victims,2 drones,125,0.7188
+team_victims,2 drones,130,0.7342
+team_victims,2 drones,135,0.7653
+team_victims,2 drones,140,0.7656
+team_victims,2 drones,145,0.7966
+team_victims,2 drones,150,0.8433
+team_victims,2 drones,155,0.8594
+team_victims,2 drones,160,0.875
+team_victims,2 drones,165,0.8906
+team_victims,2 drones,170,0.8906
+team_victims,2 drones,175,0.9062
+team_victims,2 drones,180,0.9375
+team_victims,2 drones,185,0.9531
+team_victims,2 drones,190,0.9531
+team_victims,2 drones,195,0.9531
+team_victims,2 drones,200,0.9531
+team_victims,2 drones,205,0.9531
+team_victims,2 drones,210,0.9531
+team_victims,2 drones,215,0.9531
+team_victims,2 drones,220,0.9531
+team_victims,2 drones,225,0.9531
+team_victims,2 drones,230,0.9531
+team_victims,2 drones,235,0.9531
+team_victims,2 drones,240,0.9531
+team_victims,2 drones,245,0.9531
+team_victims,2 drones,250,0.9531
+team_victims,2 drones,255,0.9531
+team_victims,2 drones,260,0.9531
+team_victims,2 drones,265,0.9531
+team_victims,2 drones,270,0.9531
+team_victims,2 drones,275,0.9531
+team_victims,2 drones,280,0.9531
+team_victims,2 drones,285,0.9531
+team_victims,2 drones,290,0.9531
+team_victims,2 drones,295,0.9531
+team_victims,2 drones,300,0.9531
+team_victims,2 drones,305,0.9531
+team_victims,2 drones,310,0.9531
+team_victims,2 drones,315,0.9531
+team_victims,2 drones,320,0.9531
+team_victims,2 drones,325,0.9531
+team_victims,2 drones,330,0.9531
+team_victims,2 drones,335,0.9531
+team_victims,2 drones,340,0.9531
+team_victims,2 drones,345,0.9531
+team_victims,2 drones,350,0.9531
+team_victims,2 drones,355,0.9531
+team_victims,2 drones,360,0.9531
+team_victims,2 drones,365,0.9531
+team_victims,2 drones,370,0.9531
+team_victims,2 drones,375,0.9531
+team_victims,2 drones,380,0.9531
+team_victims,2 drones,385,0.9531
+team_victims,2 drones,390,0.9531
+team_victims,2 drones,395,0.9531
+team_victims,2 drones,400,0.9531
+team_victims,2 drones,405,0.9531
+team_victims,2 drones,410,0.9531
+team_victims,2 drones,415,0.9531
+team_victims,2 drones,420,0.9531
+team_victims,2 drones,425,0.9531
+team_victims,2 drones,430,0.9531
+team_victims,2 drones,435,0.9531
+team_victims,2 drones,440,0.9531
+team_victims,2 drones,445,0.9531
+team_victims,2 drones,450,0.9531
+team_victims,2 drones,455,0.9531
+team_victims,2 drones,460,0.9531
+team_victims,2 drones,465,0.9531
+team_victims,2 drones,470,0.9531
+team_victims,2 drones,475,0.9531
+team_victims,2 drones,480,0.9531
+team_victims,2 drones,485,0.9531
+team_victims,2 drones,490,0.9531
+team_victims,2 drones,495,0.9531
+team_victims,2 drones,500,0.9531
+team_victims,2 drones,505,0.9531
+team_victims,2 drones,510,0.9531
+team_victims,2 drones,515,0.9531
+team_victims,2 drones,520,0.9531
+team_victims,2 drones,525,0.9531
+team_victims,2 drones,530,0.9531
+team_victims,2 drones,535,0.9531
+team_victims,2 drones,540,0.9531
+team_victims,2 drones,545,0.9531
+team_victims,2 drones,550,0.9531
+team_victims,2 drones,555,0.9531
+team_victims,2 drones,560,0.9531
+team_victims,2 drones,565,0.9531
+team_victims,2 drones,570,0.9531
+team_victims,2 drones,575,0.9531
+team_victims,2 drones,580,0.9531
+team_victims,2 drones,585,0.9531
+team_victims,2 drones,590,0.9531
+team_victims,2 drones,595,0.9531
+team_victims,2 drones,600,0.9531
+team_victims,4 drones,0,0.0
+team_victims,4 drones,5,0.0
+team_victims,4 drones,10,0.0
+team_victims,4 drones,15,0.0312
+team_victims,4 drones,20,0.0625
+team_victims,4 drones,25,0.1094
+team_victims,4 drones,30,0.1875
+team_victims,4 drones,35,0.25
+team_victims,4 drones,40,0.2964
+team_victims,4 drones,45,0.3742
+team_victims,4 drones,50,0.375
+team_victims,4 drones,55,0.4059
+team_victims,4 drones,60,0.4372
+team_victims,4 drones,65,0.4839
+team_victims,4 drones,70,0.5153
+team_victims,4 drones,75,0.6084
+team_victims,4 drones,80,0.6403
+team_victims,4 drones,85,0.6561
+team_victims,4 drones,90,0.6872
+team_victims,4 drones,95,0.703
+team_victims,4 drones,100,0.7186
+team_victims,4 drones,105,0.7342
+team_victims,4 drones,110,0.7344
+team_victims,4 drones,115,0.7962
+team_victims,4 drones,120,0.8278
+team_victims,4 drones,125,0.8281
+team_victims,4 drones,130,0.8436
+team_victims,4 drones,135,0.8438
+team_victims,4 drones,140,0.8592
+team_victims,4 drones,145,0.9212
+team_victims,4 drones,150,0.9219
+team_victims,4 drones,155,0.9375
+team_victims,4 drones,160,0.9375
+team_victims,4 drones,165,0.9375
+team_victims,4 drones,170,0.9531
+team_victims,4 drones,175,0.9531
+team_victims,4 drones,180,0.9531
+team_victims,4 drones,185,0.9531
+team_victims,4 drones,190,0.9531
+team_victims,4 drones,195,0.9531
+team_victims,4 drones,200,0.9531
+team_victims,4 drones,205,0.9531
+team_victims,4 drones,210,0.9531
+team_victims,4 drones,215,0.9531
+team_victims,4 drones,220,0.9531
+team_victims,4 drones,225,0.9531
+team_victims,4 drones,230,0.9531
+team_victims,4 drones,235,0.9531
+team_victims,4 drones,240,0.9531
+team_victims,4 drones,245,0.9531
+team_victims,4 drones,250,0.9531
+team_victims,4 drones,255,0.9531
+team_victims,4 drones,260,0.9531
+team_victims,4 drones,265,0.9531
+team_victims,4 drones,270,0.9531
+team_victims,4 drones,275,0.9531
+team_victims,4 drones,280,0.9531
+team_victims,4 drones,285,0.9531
+team_victims,4 drones,290,0.9531
+team_victims,4 drones,295,0.9531
+team_victims,4 drones,300,0.9531
+team_victims,4 drones,305,0.9531
+team_victims,4 drones,310,0.9531
+team_victims,4 drones,315,0.9531
+team_victims,4 drones,320,0.9531
+team_victims,4 drones,325,0.9531
+team_victims,4 drones,330,0.9531
+team_victims,4 drones,335,0.9531
+team_victims,4 drones,340,0.9531
+team_victims,4 drones,345,0.9531
+team_victims,4 drones,350,0.9531
+team_victims,4 drones,355,0.9531
+team_victims,4 drones,360,0.9531
+team_victims,4 drones,365,0.9531
+team_victims,4 drones,370,0.9531
+team_victims,4 drones,375,0.9531
+team_victims,4 drones,380,0.9531
+team_victims,4 drones,385,0.9531
+team_victims,4 drones,390,0.9531
+team_victims,4 drones,395,0.9531
+team_victims,4 drones,400,0.9531
+team_victims,4 drones,405,0.9531
+team_victims,4 drones,410,0.9531
+team_victims,4 drones,415,0.9531
+team_victims,4 drones,420,0.9531
+team_victims,4 drones,425,0.9531
+team_victims,4 drones,430,0.9531
+team_victims,4 drones,435,0.9531
+team_victims,4 drones,440,0.9531
+team_victims,4 drones,445,0.9531
+team_victims,4 drones,450,0.9531
+team_victims,4 drones,455,0.9531
+team_victims,4 drones,460,0.9531
+team_victims,4 drones,465,0.9531
+team_victims,4 drones,470,0.9531
+team_victims,4 drones,475,0.9531
+team_victims,4 drones,480,0.9531
+team_victims,4 drones,485,0.9531
+team_victims,4 drones,490,0.9531
+team_victims,4 drones,495,0.9531
+team_victims,4 drones,500,0.9531
+team_victims,4 drones,505,0.9531
+team_victims,4 drones,510,0.9531
+team_victims,4 drones,515,0.9531
+team_victims,4 drones,520,0.9531
+team_victims,4 drones,525,0.9531
+team_victims,4 drones,530,0.9531
+team_victims,4 drones,535,0.9531
+team_victims,4 drones,540,0.9531
+team_victims,4 drones,545,0.9531
+team_victims,4 drones,550,0.9531
+team_victims,4 drones,555,0.9531
+team_victims,4 drones,560,0.9531
+team_victims,4 drones,565,0.9531
+team_victims,4 drones,570,0.9531
+team_victims,4 drones,575,0.9531
+team_victims,4 drones,580,0.9531
+team_victims,4 drones,585,0.9531
+team_victims,4 drones,590,0.9531
+team_victims,4 drones,595,0.9531
+team_victims,4 drones,600,0.9531
+team_victims,6 drones,0,0.0
+team_victims,6 drones,5,0.0
+team_victims,6 drones,10,0.0
+team_victims,6 drones,15,0.0312
+team_victims,6 drones,20,0.0625
+team_victims,6 drones,25,0.0938
+team_victims,6 drones,30,0.1406
+team_victims,6 drones,35,0.1875
+team_victims,6 drones,40,0.2649
+team_victims,6 drones,45,0.3275
+team_victims,6 drones,50,0.3591
+team_victims,6 drones,55,0.3903
+team_victims,6 drones,60,0.437
+team_victims,6 drones,65,0.5458
+team_victims,6 drones,70,0.5623
+team_victims,6 drones,75,0.5934
+team_victims,6 drones,80,0.6711
+team_victims,6 drones,85,0.6873
+team_victims,6 drones,90,0.7339
+team_victims,6 drones,95,0.7653
+team_victims,6 drones,100,0.7811
+team_victims,6 drones,105,0.7967
+team_victims,6 drones,110,0.8123
+team_victims,6 drones,115,0.828
+team_victims,6 drones,120,0.8281
+team_victims,6 drones,125,0.8591
+team_victims,6 drones,130,0.8903
+team_victims,6 drones,135,0.9061
+team_victims,6 drones,140,0.9062
+team_victims,6 drones,145,0.9062
+team_victims,6 drones,150,0.9062
+team_victims,6 drones,155,0.9062
+team_victims,6 drones,160,0.9219
+team_victims,6 drones,165,0.9375
+team_victims,6 drones,170,0.9531
+team_victims,6 drones,175,0.9531
+team_victims,6 drones,180,0.9531
+team_victims,6 drones,185,0.9531
+team_victims,6 drones,190,0.9531
+team_victims,6 drones,195,0.9531
+team_victims,6 drones,200,0.9531
+team_victims,6 drones,205,0.9531
+team_victims,6 drones,210,0.9531
+team_victims,6 drones,215,0.9531
+team_victims,6 drones,220,0.9531
+team_victims,6 drones,225,0.9531
+team_victims,6 drones,230,0.9531
+team_victims,6 drones,235,0.9531
+team_victims,6 drones,240,0.9531
+team_victims,6 drones,245,0.9531
+team_victims,6 drones,250,0.9531
+team_victims,6 drones,255,0.9531
+team_victims,6 drones,260,0.9531
+team_victims,6 drones,265,0.9531
+team_victims,6 drones,270,0.9531
+team_victims,6 drones,275,0.9531
+team_victims,6 drones,280,0.9531
+team_victims,6 drones,285,0.9531
+team_victims,6 drones,290,0.9531
+team_victims,6 drones,295,0.9531
+team_victims,6 drones,300,0.9531
+team_victims,6 drones,305,0.9531
+team_victims,6 drones,310,0.9531
+team_victims,6 drones,315,0.9531
+team_victims,6 drones,320,0.9531
+team_victims,6 drones,325,0.9531
+team_victims,6 drones,330,0.9531
+team_victims,6 drones,335,0.9531
+team_victims,6 drones,340,0.9531
+team_victims,6 drones,345,0.9531
+team_victims,6 drones,350,0.9531
+team_victims,6 drones,355,0.9531
+team_victims,6 drones,360,0.9531
+team_victims,6 drones,365,0.9531
+team_victims,6 drones,370,0.9531
+team_victims,6 drones,375,0.9531
+team_victims,6 drones,380,0.9531
+team_victims,6 drones,385,0.9531
+team_victims,6 drones,390,0.9531
+team_victims,6 drones,395,0.9531
+team_victims,6 drones,400,0.9531
+team_victims,6 drones,405,0.9531
+team_victims,6 drones,410,0.9531
+team_victims,6 drones,415,0.9531
+team_victims,6 drones,420,0.9531
+team_victims,6 drones,425,0.9531
+team_victims,6 drones,430,0.9531
+team_victims,6 drones,435,0.9531
+team_victims,6 drones,440,0.9531
+team_victims,6 drones,445,0.9531
+team_victims,6 drones,450,0.9531
+team_victims,6 drones,455,0.9531
+team_victims,6 drones,460,0.9531
+team_victims,6 drones,465,0.9531
+team_victims,6 drones,470,0.9531
+team_victims,6 drones,475,0.9531
+team_victims,6 drones,480,0.9531
+team_victims,6 drones,485,0.9531
+team_victims,6 drones,490,0.9531
+team_victims,6 drones,495,0.9531
+team_victims,6 drones,500,0.9531
+team_victims,6 drones,505,0.9531
+team_victims,6 drones,510,0.9531
+team_victims,6 drones,515,0.9531
+team_victims,6 drones,520,0.9531
+team_victims,6 drones,525,0.9531
+team_victims,6 drones,530,0.9531
+team_victims,6 drones,535,0.9531
+team_victims,6 drones,540,0.9531
+team_victims,6 drones,545,0.9531
+team_victims,6 drones,550,0.9531
+team_victims,6 drones,555,0.9531
+team_victims,6 drones,560,0.9531
+team_victims,6 drones,565,0.9531
+team_victims,6 drones,570,0.9531
+team_victims,6 drones,575,0.9531
+team_victims,6 drones,580,0.9531
+team_victims,6 drones,585,0.9531
+team_victims,6 drones,590,0.9531
+team_victims,6 drones,595,0.9531
+team_victims,6 drones,600,0.9531
+comms,perfect radio,0,0.0
+comms,perfect radio,5,0.0
+comms,perfect radio,10,0.0
+comms,perfect radio,15,0.0312
+comms,perfect radio,20,0.0625
+comms,perfect radio,25,0.1094
+comms,perfect radio,30,0.1875
+comms,perfect radio,35,0.25
+comms,perfect radio,40,0.2964
+comms,perfect radio,45,0.3742
+comms,perfect radio,50,0.375
+comms,perfect radio,55,0.4059
+comms,perfect radio,60,0.4372
+comms,perfect radio,65,0.4839
+comms,perfect radio,70,0.5153
+comms,perfect radio,75,0.6084
+comms,perfect radio,80,0.6403
+comms,perfect radio,85,0.6561
+comms,perfect radio,90,0.6872
+comms,perfect radio,95,0.703
+comms,perfect radio,100,0.7186
+comms,perfect radio,105,0.7342
+comms,perfect radio,110,0.7344
+comms,perfect radio,115,0.7962
+comms,perfect radio,120,0.8278
+comms,perfect radio,125,0.8281
+comms,perfect radio,130,0.8436
+comms,perfect radio,135,0.8438
+comms,perfect radio,140,0.8592
+comms,perfect radio,145,0.9212
+comms,perfect radio,150,0.9219
+comms,perfect radio,155,0.9375
+comms,perfect radio,160,0.9375
+comms,perfect radio,165,0.9375
+comms,perfect radio,170,0.9531
+comms,perfect radio,175,0.9531
+comms,perfect radio,180,0.9531
+comms,perfect radio,185,0.9531
+comms,perfect radio,190,0.9531
+comms,perfect radio,195,0.9531
+comms,perfect radio,200,0.9531
+comms,perfect radio,205,0.9531
+comms,perfect radio,210,0.9531
+comms,perfect radio,215,0.9531
+comms,perfect radio,220,0.9531
+comms,perfect radio,225,0.9531
+comms,perfect radio,230,0.9531
+comms,perfect radio,235,0.9531
+comms,perfect radio,240,0.9531
+comms,perfect radio,245,0.9531
+comms,perfect radio,250,0.9531
+comms,perfect radio,255,0.9531
+comms,perfect radio,260,0.9531
+comms,perfect radio,265,0.9531
+comms,perfect radio,270,0.9531
+comms,perfect radio,275,0.9531
+comms,perfect radio,280,0.9531
+comms,perfect radio,285,0.9531
+comms,perfect radio,290,0.9531
+comms,perfect radio,295,0.9531
+comms,perfect radio,300,0.9531
+comms,perfect radio,305,0.9531
+comms,perfect radio,310,0.9531
+comms,perfect radio,315,0.9531
+comms,perfect radio,320,0.9531
+comms,perfect radio,325,0.9531
+comms,perfect radio,330,0.9531
+comms,perfect radio,335,0.9531
+comms,perfect radio,340,0.9531
+comms,perfect radio,345,0.9531
+comms,perfect radio,350,0.9531
+comms,perfect radio,355,0.9531
+comms,perfect radio,360,0.9531
+comms,perfect radio,365,0.9531
+comms,perfect radio,370,0.9531
+comms,perfect radio,375,0.9531
+comms,perfect radio,380,0.9531
+comms,perfect radio,385,0.9531
+comms,perfect radio,390,0.9531
+comms,perfect radio,395,0.9531
+comms,perfect radio,400,0.9531
+comms,perfect radio,405,0.9531
+comms,perfect radio,410,0.9531
+comms,perfect radio,415,0.9531
+comms,perfect radio,420,0.9531
+comms,perfect radio,425,0.9531
+comms,perfect radio,430,0.9531
+comms,perfect radio,435,0.9531
+comms,perfect radio,440,0.9531
+comms,perfect radio,445,0.9531
+comms,perfect radio,450,0.9531
+comms,perfect radio,455,0.9531
+comms,perfect radio,460,0.9531
+comms,perfect radio,465,0.9531
+comms,perfect radio,470,0.9531
+comms,perfect radio,475,0.9531
+comms,perfect radio,480,0.9531
+comms,perfect radio,485,0.9531
+comms,perfect radio,490,0.9531
+comms,perfect radio,495,0.9531
+comms,perfect radio,500,0.9531
+comms,perfect radio,505,0.9531
+comms,perfect radio,510,0.9531
+comms,perfect radio,515,0.9531
+comms,perfect radio,520,0.9531
+comms,perfect radio,525,0.9531
+comms,perfect radio,530,0.9531
+comms,perfect radio,535,0.9531
+comms,perfect radio,540,0.9531
+comms,perfect radio,545,0.9531
+comms,perfect radio,550,0.9531
+comms,perfect radio,555,0.9531
+comms,perfect radio,560,0.9531
+comms,perfect radio,565,0.9531
+comms,perfect radio,570,0.9531
+comms,perfect radio,575,0.9531
+comms,perfect radio,580,0.9531
+comms,perfect radio,585,0.9531
+comms,perfect radio,590,0.9531
+comms,perfect radio,595,0.9531
+comms,perfect radio,600,0.9531
+comms,radio,0,0.0
+comms,radio,5,0.0
+comms,radio,10,0.0
+comms,radio,15,0.0312
+comms,radio,20,0.0625
+comms,radio,25,0.0938
+comms,radio,30,0.1406
+comms,radio,35,0.2031
+comms,radio,40,0.2805
+comms,radio,45,0.3277
+comms,radio,50,0.3591
+comms,radio,55,0.3748
+comms,radio,60,0.375
+comms,radio,65,0.4059
+comms,radio,70,0.4372
+comms,radio,75,0.4994
+comms,radio,80,0.5309
+comms,radio,85,0.5467
+comms,radio,90,0.5623
+comms,radio,95,0.5625
+comms,radio,100,0.578
+comms,radio,105,0.5936
+comms,radio,110,0.6092
+comms,radio,115,0.6248
+comms,radio,120,0.625
+comms,radio,125,0.625
+comms,radio,130,0.625
+comms,radio,135,0.625
+comms,radio,140,0.6714
+comms,radio,145,0.6873
+comms,radio,150,0.6875
+comms,radio,155,0.6875
+comms,radio,160,0.7656
+comms,radio,165,0.7812
+comms,radio,170,0.7812
+comms,radio,175,0.7812
+comms,radio,180,0.7812
+comms,radio,185,0.7812
+comms,radio,190,0.7812
+comms,radio,195,0.8125
+comms,radio,200,0.8125
+comms,radio,205,0.8125
+comms,radio,210,0.8281
+comms,radio,215,0.8281
+comms,radio,220,0.8281
+comms,radio,225,0.8906
+comms,radio,230,0.8906
+comms,radio,235,0.8906
+comms,radio,240,0.8906
+comms,radio,245,0.8906
+comms,radio,250,0.8906
+comms,radio,255,0.9531
+comms,radio,260,0.9688
+comms,radio,265,0.9688
+comms,radio,270,0.9688
+comms,radio,275,0.9688
+comms,radio,280,0.9688
+comms,radio,285,0.9688
+comms,radio,290,0.9688
+comms,radio,295,0.9688
+comms,radio,300,0.9688
+comms,radio,305,0.9688
+comms,radio,310,0.9688
+comms,radio,315,0.9688
+comms,radio,320,0.9688
+comms,radio,325,0.9688
+comms,radio,330,0.9688
+comms,radio,335,0.9688
+comms,radio,340,0.9688
+comms,radio,345,0.9688
+comms,radio,350,0.9688
+comms,radio,355,0.9688
+comms,radio,360,0.9688
+comms,radio,365,0.9688
+comms,radio,370,0.9688
+comms,radio,375,0.9688
+comms,radio,380,0.9688
+comms,radio,385,0.9688
+comms,radio,390,0.9688
+comms,radio,395,0.9688
+comms,radio,400,0.9688
+comms,radio,405,0.9688
+comms,radio,410,0.9688
+comms,radio,415,0.9688
+comms,radio,420,0.9688
+comms,radio,425,0.9688
+comms,radio,430,0.9688
+comms,radio,435,0.9688
+comms,radio,440,0.9688
+comms,radio,445,0.9688
+comms,radio,450,0.9688
+comms,radio,455,0.9688
+comms,radio,460,0.9688
+comms,radio,465,0.9688
+comms,radio,470,0.9688
+comms,radio,475,0.9688
+comms,radio,480,0.9688
+comms,radio,485,0.9688
+comms,radio,490,0.9688
+comms,radio,495,0.9688
+comms,radio,500,0.9688
+comms,radio,505,0.9688
+comms,radio,510,0.9688
+comms,radio,515,0.9688
+comms,radio,520,0.9688
+comms,radio,525,0.9688
+comms,radio,530,0.9688
+comms,radio,535,0.9688
+comms,radio,540,0.9688
+comms,radio,545,0.9688
+comms,radio,550,0.9688
+comms,radio,555,0.9688
+comms,radio,560,0.9688
+comms,radio,565,0.9688
+comms,radio,570,0.9688
+comms,radio,575,0.9688
+comms,radio,580,0.9688
+comms,radio,585,0.9688
+comms,radio,590,0.9688
+comms,radio,595,0.9688
+comms,radio,600,0.9688
+comms,radio + report trips,0,0.0
+comms,radio + report trips,5,0.0
+comms,radio + report trips,10,0.0
+comms,radio + report trips,15,0.0312
+comms,radio + report trips,20,0.0625
+comms,radio + report trips,25,0.0938
+comms,radio + report trips,30,0.1406
+comms,radio + report trips,35,0.2031
+comms,radio + report trips,40,0.2805
+comms,radio + report trips,45,0.3277
+comms,radio + report trips,50,0.3591
+comms,radio + report trips,55,0.3748
+comms,radio + report trips,60,0.375
+comms,radio + report trips,65,0.4059
+comms,radio + report trips,70,0.4372
+comms,radio + report trips,75,0.4994
+comms,radio + report trips,80,0.5155
+comms,radio + report trips,85,0.5466
+comms,radio + report trips,90,0.6088
+comms,radio + report trips,95,0.6094
+comms,radio + report trips,100,0.6248
+comms,radio + report trips,105,0.625
+comms,radio + report trips,110,0.6714
+comms,radio + report trips,115,0.7183
+comms,radio + report trips,120,0.7188
+comms,radio + report trips,125,0.7188
+comms,radio + report trips,130,0.7188
+comms,radio + report trips,135,0.7497
+comms,radio + report trips,140,0.7809
+comms,radio + report trips,145,0.8122
+comms,radio + report trips,150,0.8125
+comms,radio + report trips,155,0.8281
+comms,radio + report trips,160,0.8438
+comms,radio + report trips,165,0.8438
+comms,radio + report trips,170,0.8438
+comms,radio + report trips,175,0.875
+comms,radio + report trips,180,0.875
+comms,radio + report trips,185,0.8906
+comms,radio + report trips,190,0.8906
+comms,radio + report trips,195,0.8906
+comms,radio + report trips,200,0.8906
+comms,radio + report trips,205,0.8906
+comms,radio + report trips,210,0.8906
+comms,radio + report trips,215,0.8906
+comms,radio + report trips,220,0.8906
+comms,radio + report trips,225,0.9219
+comms,radio + report trips,230,0.9375
+comms,radio + report trips,235,0.9375
+comms,radio + report trips,240,0.9375
+comms,radio + report trips,245,0.9375
+comms,radio + report trips,250,0.9375
+comms,radio + report trips,255,0.9375
+comms,radio + report trips,260,0.9375
+comms,radio + report trips,265,0.9375
+comms,radio + report trips,270,0.9531
+comms,radio + report trips,275,0.9688
+comms,radio + report trips,280,0.9688
+comms,radio + report trips,285,0.9688
+comms,radio + report trips,290,0.9688
+comms,radio + report trips,295,0.9688
+comms,radio + report trips,300,0.9688
+comms,radio + report trips,305,0.9688
+comms,radio + report trips,310,0.9688
+comms,radio + report trips,315,0.9688
+comms,radio + report trips,320,0.9688
+comms,radio + report trips,325,0.9688
+comms,radio + report trips,330,0.9688
+comms,radio + report trips,335,0.9688
+comms,radio + report trips,340,0.9688
+comms,radio + report trips,345,0.9688
+comms,radio + report trips,350,0.9688
+comms,radio + report trips,355,0.9688
+comms,radio + report trips,360,0.9688
+comms,radio + report trips,365,0.9688
+comms,radio + report trips,370,0.9688
+comms,radio + report trips,375,0.9688
+comms,radio + report trips,380,0.9688
+comms,radio + report trips,385,0.9688
+comms,radio + report trips,390,0.9688
+comms,radio + report trips,395,0.9688
+comms,radio + report trips,400,0.9688
+comms,radio + report trips,405,0.9688
+comms,radio + report trips,410,0.9688
+comms,radio + report trips,415,0.9688
+comms,radio + report trips,420,0.9688
+comms,radio + report trips,425,0.9688
+comms,radio + report trips,430,0.9688
+comms,radio + report trips,435,0.9688
+comms,radio + report trips,440,0.9688
+comms,radio + report trips,445,0.9688
+comms,radio + report trips,450,0.9688
+comms,radio + report trips,455,0.9688
+comms,radio + report trips,460,0.9688
+comms,radio + report trips,465,0.9688
+comms,radio + report trips,470,0.9688
+comms,radio + report trips,475,0.9688
+comms,radio + report trips,480,0.9688
+comms,radio + report trips,485,0.9688
+comms,radio + report trips,490,0.9688
+comms,radio + report trips,495,0.9688
+comms,radio + report trips,500,0.9688
+comms,radio + report trips,505,0.9688
+comms,radio + report trips,510,0.9688
+comms,radio + report trips,515,0.9688
+comms,radio + report trips,520,0.9688
+comms,radio + report trips,525,0.9688
+comms,radio + report trips,530,0.9688
+comms,radio + report trips,535,0.9688
+comms,radio + report trips,540,0.9688
+comms,radio + report trips,545,0.9688
+comms,radio + report trips,550,0.9688
+comms,radio + report trips,555,0.9688
+comms,radio + report trips,560,0.9688
+comms,radio + report trips,565,0.9688
+comms,radio + report trips,570,0.9688
+comms,radio + report trips,575,0.9688
+comms,radio + report trips,580,0.9688
+comms,radio + report trips,585,0.9688
+comms,radio + report trips,590,0.9688
+comms,radio + report trips,595,0.9688
+comms,radio + report trips,600,0.9688
+comms,radio + 2 relay drones (6 drones),0,0.0
+comms,radio + 2 relay drones (6 drones),5,0.0
+comms,radio + 2 relay drones (6 drones),10,0.0
+comms,radio + 2 relay drones (6 drones),15,0.0312
+comms,radio + 2 relay drones (6 drones),20,0.0625
+comms,radio + 2 relay drones (6 drones),25,0.0938
+comms,radio + 2 relay drones (6 drones),30,0.1406
+comms,radio + 2 relay drones (6 drones),35,0.2344
+comms,radio + 2 relay drones (6 drones),40,0.2808
+comms,radio + 2 relay drones (6 drones),45,0.3277
+comms,radio + 2 relay drones (6 drones),50,0.3745
+comms,radio + 2 relay drones (6 drones),55,0.4214
+comms,radio + 2 relay drones (6 drones),60,0.4838
+comms,radio + 2 relay drones (6 drones),65,0.5463
+comms,radio + 2 relay drones (6 drones),70,0.6088
+comms,radio + 2 relay drones (6 drones),75,0.6403
+comms,radio + 2 relay drones (6 drones),80,0.6561
+comms,radio + 2 relay drones (6 drones),85,0.6872
+comms,radio + 2 relay drones (6 drones),90,0.703
+comms,radio + 2 relay drones (6 drones),95,0.7031
+comms,radio + 2 relay drones (6 drones),100,0.7186
+comms,radio + 2 relay drones (6 drones),105,0.7188
+comms,radio + 2 relay drones (6 drones),110,0.7188
+comms,radio + 2 relay drones (6 drones),115,0.7342
+comms,radio + 2 relay drones (6 drones),120,0.7653
+comms,radio + 2 relay drones (6 drones),125,0.7656
+comms,radio + 2 relay drones (6 drones),130,0.7656
+comms,radio + 2 relay drones (6 drones),135,0.812
+comms,radio + 2 relay drones (6 drones),140,0.8125
+comms,radio + 2 relay drones (6 drones),145,0.8744
+comms,radio + 2 relay drones (6 drones),150,0.9214
+comms,radio + 2 relay drones (6 drones),155,0.9219
+comms,radio + 2 relay drones (6 drones),160,0.9219
+comms,radio + 2 relay drones (6 drones),165,0.9219
+comms,radio + 2 relay drones (6 drones),170,0.9375
+comms,radio + 2 relay drones (6 drones),175,0.9531
+comms,radio + 2 relay drones (6 drones),180,0.9531
+comms,radio + 2 relay drones (6 drones),185,0.9531
+comms,radio + 2 relay drones (6 drones),190,0.9531
+comms,radio + 2 relay drones (6 drones),195,0.9531
+comms,radio + 2 relay drones (6 drones),200,0.9531
+comms,radio + 2 relay drones (6 drones),205,0.9531
+comms,radio + 2 relay drones (6 drones),210,0.9531
+comms,radio + 2 relay drones (6 drones),215,0.9531
+comms,radio + 2 relay drones (6 drones),220,0.9531
+comms,radio + 2 relay drones (6 drones),225,0.9531
+comms,radio + 2 relay drones (6 drones),230,0.9531
+comms,radio + 2 relay drones (6 drones),235,0.9531
+comms,radio + 2 relay drones (6 drones),240,0.9688
+comms,radio + 2 relay drones (6 drones),245,0.9688
+comms,radio + 2 relay drones (6 drones),250,0.9688
+comms,radio + 2 relay drones (6 drones),255,0.9688
+comms,radio + 2 relay drones (6 drones),260,0.9688
+comms,radio + 2 relay drones (6 drones),265,0.9688
+comms,radio + 2 relay drones (6 drones),270,0.9688
+comms,radio + 2 relay drones (6 drones),275,0.9688
+comms,radio + 2 relay drones (6 drones),280,0.9688
+comms,radio + 2 relay drones (6 drones),285,0.9688
+comms,radio + 2 relay drones (6 drones),290,0.9688
+comms,radio + 2 relay drones (6 drones),295,0.9688
+comms,radio + 2 relay drones (6 drones),300,0.9688
+comms,radio + 2 relay drones (6 drones),305,0.9688
+comms,radio + 2 relay drones (6 drones),310,0.9688
+comms,radio + 2 relay drones (6 drones),315,0.9688
+comms,radio + 2 relay drones (6 drones),320,0.9688
+comms,radio + 2 relay drones (6 drones),325,0.9688
+comms,radio + 2 relay drones (6 drones),330,0.9688
+comms,radio + 2 relay drones (6 drones),335,0.9688
+comms,radio + 2 relay drones (6 drones),340,0.9688
+comms,radio + 2 relay drones (6 drones),345,0.9688
+comms,radio + 2 relay drones (6 drones),350,0.9688
+comms,radio + 2 relay drones (6 drones),355,0.9688
+comms,radio + 2 relay drones (6 drones),360,0.9688
+comms,radio + 2 relay drones (6 drones),365,0.9688
+comms,radio + 2 relay drones (6 drones),370,0.9688
+comms,radio + 2 relay drones (6 drones),375,0.9688
+comms,radio + 2 relay drones (6 drones),380,0.9688
+comms,radio + 2 relay drones (6 drones),385,0.9688
+comms,radio + 2 relay drones (6 drones),390,0.9688
+comms,radio + 2 relay drones (6 drones),395,0.9688
+comms,radio + 2 relay drones (6 drones),400,0.9688
+comms,radio + 2 relay drones (6 drones),405,0.9688
+comms,radio + 2 relay drones (6 drones),410,0.9688
+comms,radio + 2 relay drones (6 drones),415,0.9688
+comms,radio + 2 relay drones (6 drones),420,0.9688
+comms,radio + 2 relay drones (6 drones),425,0.9688
+comms,radio + 2 relay drones (6 drones),430,0.9688
+comms,radio + 2 relay drones (6 drones),435,0.9688
+comms,radio + 2 relay drones (6 drones),440,0.9688
+comms,radio + 2 relay drones (6 drones),445,0.9688
+comms,radio + 2 relay drones (6 drones),450,0.9688
+comms,radio + 2 relay drones (6 drones),455,0.9688
+comms,radio + 2 relay drones (6 drones),460,0.9688
+comms,radio + 2 relay drones (6 drones),465,0.9688
+comms,radio + 2 relay drones (6 drones),470,0.9688
+comms,radio + 2 relay drones (6 drones),475,0.9688
+comms,radio + 2 relay drones (6 drones),480,0.9688
+comms,radio + 2 relay drones (6 drones),485,0.9688
+comms,radio + 2 relay drones (6 drones),490,0.9688
+comms,radio + 2 relay drones (6 drones),495,0.9688
+comms,radio + 2 relay drones (6 drones),500,0.9688
+comms,radio + 2 relay drones (6 drones),505,0.9688
+comms,radio + 2 relay drones (6 drones),510,0.9688
+comms,radio + 2 relay drones (6 drones),515,0.9688
+comms,radio + 2 relay drones (6 drones),520,0.9688
+comms,radio + 2 relay drones (6 drones),525,0.9688
+comms,radio + 2 relay drones (6 drones),530,0.9688
+comms,radio + 2 relay drones (6 drones),535,0.9688
+comms,radio + 2 relay drones (6 drones),540,0.9688
+comms,radio + 2 relay drones (6 drones),545,0.9688
+comms,radio + 2 relay drones (6 drones),550,0.9688
+comms,radio + 2 relay drones (6 drones),555,0.9688
+comms,radio + 2 relay drones (6 drones),560,0.9688
+comms,radio + 2 relay drones (6 drones),565,0.9688
+comms,radio + 2 relay drones (6 drones),570,0.9688
+comms,radio + 2 relay drones (6 drones),575,0.9688
+comms,radio + 2 relay drones (6 drones),580,0.9688
+comms,radio + 2 relay drones (6 drones),585,0.9688
+comms,radio + 2 relay drones (6 drones),590,0.9688
+comms,radio + 2 relay drones (6 drones),595,0.9688
+comms,radio + 2 relay drones (6 drones),600,0.9688
+comms,no radio + report trips,0,0.0
+comms,no radio + report trips,5,0.0
+comms,no radio + report trips,10,0.0
+comms,no radio + report trips,15,0.0
+comms,no radio + report trips,20,0.0
+comms,no radio + report trips,25,0.0
+comms,no radio + report trips,30,0.0
+comms,no radio + report trips,35,0.0
+comms,no radio + report trips,40,0.0
+comms,no radio + report trips,45,0.0464
+comms,no radio + report trips,50,0.0469
+comms,no radio + report trips,55,0.0469
+comms,no radio + report trips,60,0.0469
+comms,no radio + report trips,65,0.0469
+comms,no radio + report trips,70,0.0933
+comms,no radio + report trips,75,0.1092
+comms,no radio + report trips,80,0.1248
+comms,no radio + report trips,85,0.125
+comms,no radio + report trips,90,0.1559
+comms,no radio + report trips,95,0.1562
+comms,no radio + report trips,100,0.1562
+comms,no radio + report trips,105,0.1562
+comms,no radio + report trips,110,0.1872
+comms,no radio + report trips,115,0.203
+comms,no radio + report trips,120,0.2186
+comms,no radio + report trips,125,0.2497
+comms,no radio + report trips,130,0.25
+comms,no radio + report trips,135,0.25
+comms,no radio + report trips,140,0.25
+comms,no radio + report trips,145,0.2964
+comms,no radio + report trips,150,0.2969
+comms,no radio + report trips,155,0.3125
+comms,no radio + report trips,160,0.3125
+comms,no radio + report trips,165,0.3125
+comms,no radio + report trips,170,0.3438
+comms,no radio + report trips,175,0.375
+comms,no radio + report trips,180,0.375
+comms,no radio + report trips,185,0.4062
+comms,no radio + report trips,190,0.4062
+comms,no radio + report trips,195,0.4375
+comms,no radio + report trips,200,0.4375
+comms,no radio + report trips,205,0.4531
+comms,no radio + report trips,210,0.4531
+comms,no radio + report trips,215,0.4688
+comms,no radio + report trips,220,0.5
+comms,no radio + report trips,225,0.5
+comms,no radio + report trips,230,0.5156
+comms,no radio + report trips,235,0.5156
+comms,no radio + report trips,240,0.5625
+comms,no radio + report trips,245,0.5625
+comms,no radio + report trips,250,0.5781
+comms,no radio + report trips,255,0.5781
+comms,no radio + report trips,260,0.5781
+comms,no radio + report trips,265,0.6094
+comms,no radio + report trips,270,0.6094
+comms,no radio + report trips,275,0.6094
+comms,no radio + report trips,280,0.6094
+comms,no radio + report trips,285,0.6094
+comms,no radio + report trips,290,0.6094
+comms,no radio + report trips,295,0.6094
+comms,no radio + report trips,300,0.6406
+comms,no radio + report trips,305,0.6406
+comms,no radio + report trips,310,0.6406
+comms,no radio + report trips,315,0.6406
+comms,no radio + report trips,320,0.6406
+comms,no radio + report trips,325,0.6406
+comms,no radio + report trips,330,0.6562
+comms,no radio + report trips,335,0.6875
+comms,no radio + report trips,340,0.6875
+comms,no radio + report trips,345,0.6875
+comms,no radio + report trips,350,0.7031
+comms,no radio + report trips,355,0.7031
+comms,no radio + report trips,360,0.7031
+comms,no radio + report trips,365,0.7031
+comms,no radio + report trips,370,0.7031
+comms,no radio + report trips,375,0.7031
+comms,no radio + report trips,380,0.7344
+comms,no radio + report trips,385,0.75
+comms,no radio + report trips,390,0.75
+comms,no radio + report trips,395,0.75
+comms,no radio + report trips,400,0.75
+comms,no radio + report trips,405,0.7656
+comms,no radio + report trips,410,0.7656
+comms,no radio + report trips,415,0.7656
+comms,no radio + report trips,420,0.7656
+comms,no radio + report trips,425,0.7812
+comms,no radio + report trips,430,0.7812
+comms,no radio + report trips,435,0.7812
+comms,no radio + report trips,440,0.7812
+comms,no radio + report trips,445,0.7812
+comms,no radio + report trips,450,0.7812
+comms,no radio + report trips,455,0.7812
+comms,no radio + report trips,460,0.7812
+comms,no radio + report trips,465,0.7812
+comms,no radio + report trips,470,0.7812
+comms,no radio + report trips,475,0.7812
+comms,no radio + report trips,480,0.7812
+comms,no radio + report trips,485,0.7812
+comms,no radio + report trips,490,0.8125
+comms,no radio + report trips,495,0.8125
+comms,no radio + report trips,500,0.8594
+comms,no radio + report trips,505,0.8594
+comms,no radio + report trips,510,0.875
+comms,no radio + report trips,515,0.875
+comms,no radio + report trips,520,0.875
+comms,no radio + report trips,525,0.875
+comms,no radio + report trips,530,0.875
+comms,no radio + report trips,535,0.875
+comms,no radio + report trips,540,0.875
+comms,no radio + report trips,545,0.875
+comms,no radio + report trips,550,0.875
+comms,no radio + report trips,555,0.875
+comms,no radio + report trips,560,0.875
+comms,no radio + report trips,565,0.875
+comms,no radio + report trips,570,0.875
+comms,no radio + report trips,575,0.875
+comms,no radio + report trips,580,0.875
+comms,no radio + report trips,585,0.875
+comms,no radio + report trips,590,0.875
+comms,no radio + report trips,595,0.875
+comms,no radio + report trips,600,0.875
