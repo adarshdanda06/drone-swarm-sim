@@ -31,6 +31,10 @@ ap.add_argument("--no-swap", action="store_true", help="with --battery: no pack 
 ap.add_argument("--min-hits", type=int, default=None, help="detections needed to confirm a victim report")
 ap.add_argument("--score-th", type=float, default=None, help="mean person score needed to confirm")
 ap.add_argument("--relays", type=int, default=0, help="how many of the drones act as radio relays")
+ap.add_argument("--width", type=float, default=40.0, help="building site width in meters")
+ap.add_argument("--height", type=float, default=30.0)
+ap.add_argument("--victims", type=int, default=8)
+ap.add_argument("--min-reach", type=float, default=0.35, help="reject worlds with less reachable floor")
 ap.add_argument("--name", default=None)
 a = ap.parse_args()
 lo, hi = map(int, a.seeds.split("-"))
@@ -58,7 +62,8 @@ def one(seed):
     frng = np.random.default_rng([seed, 4242])
     who = frng.choice(a.drones, size=min(a.fail_k, a.drones), replace=False)
     fails = tuple((int(i), float(frng.uniform(30, 150))) for i in who)
-    r = run_episode(WorldConfig(seed=seed, collapse=a.collapse),
+    r = run_episode(WorldConfig(seed=seed, collapse=a.collapse, width=a.width, height=a.height,
+                                n_victims=a.victims, min_reachable=a.min_reach),
                     SimConfig(n_drones=a.drones, t_max=a.t_max, seed=seed, comms=cc, failures=fails,
                               n_relays=a.relays), dc)
     ser = r["series"][::5]                    # every 5 s, for mean curves

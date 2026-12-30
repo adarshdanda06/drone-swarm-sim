@@ -33,7 +33,7 @@ Interactive results: open [docs/dashboard.html](docs/dashboard.html) in a browse
 - **People vs warm debris:** requiring a person-shaped heat score cuts false victim reports from
   **3.9 to 0.75 per mission** at the same 92% recall.
 
-Full tables: [docs/results.md](docs/results.md). Plots: [team size](docs/team_size.png), [radio](docs/comms.png).
+Full tables: [docs/results.md](docs/results.md). How it works: [docs/DESIGN.md](docs/DESIGN.md). Plots: [team size](docs/team_size.png), [radio](docs/comms.png).
 
 ## Why a custom simulator
 

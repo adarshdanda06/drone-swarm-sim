@@ -29,6 +29,7 @@ class WorldConfig:
     n_victims: int = 8
     n_decoys: int = 4            # warm objects that fool a thermal camera (hot pipes, embers, engines)
     n_starts: int = 6
+    min_reachable: float = 0.35  # reject worlds where less of the floor than this is reachable
     clearance: float = 0.4       # reachability: gaps narrower than ~0.8 m count as blocked (conservative,
                                  # leaves room for map noise; the planner itself needs ~0.6 m)
     seed: int = 0
@@ -210,7 +211,7 @@ def _try_generate(cfg, rng):
     if np.abs(np.array(seed_rc) - want).sum() > 10:
         return None
     reachable = (lab == lab[seed_rc]) & inside
-    if reachable.sum() < 0.35 * inside.sum():
+    if reachable.sum() < cfg.min_reachable * inside.sum():
         return None
 
     # coverage target: free cells inside the building within 1 m of a reachable spot
