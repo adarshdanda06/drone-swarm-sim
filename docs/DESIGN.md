@@ -142,7 +142,50 @@ keeps the one where scan endpoints land on the most wall evidence in the fused m
 small corrections on ties. Without it, ~80% of mapped walls are false and coverage collapses;
 with it the error stays around 3 cm.
 
-## 10. Testing approach
+## 10. A learned prior on where people are
+
+Rescuers search voids next to debris first, so the planner can be told where people are likely
+to be. `swarmsim/prior.py` turns the team map into 17 cheap features per cell (occupied, free and
+unknown density at 0.6, 1.2, 2.4 and 4.8 m, distance to the nearest obstacle, and "clutter": obstacle
+cells that aren't part of a straight wall run). A one-hidden-layer network (16 tanh units, pure
+NumPy, trained with Adam) maps them to the chance that a victim is within 1.5 m.
+
+Training data comes from the drones' own partial maps, not the true building:
+`scripts/train_prior.py` flies 2-drone missions in 40 training buildings, snapshots the team map
+every 10 s, and samples cells the thermal camera hasn't swept yet but that lie within 2 m of the
+mapped area (the cells a planner actually has to rank). Evaluation uses separate buildings.
+
+The planner uses it by weighting unexplored area in a frontier's gain:
+$w = \max(0.05,\ 1 + \beta\,(p / \bar p - 1))$, so $\beta = 0$ is the plain planner and
+$\beta = 1$ makes gain proportional to the predicted probability. Spots within 2 m of a victim the
+team has already found are reset to the minimum, or drones keep circling a found person, chasing
+unknown cells inside the rubble beside them (that bug made even a perfect prior slower than none).
+
+How much can a prior help at all? The same runs with an oracle prior, which knows exactly where
+the victims are, bound it. Results are in `results.md`.
+
+## 11. Aftershocks: a map that has to change its mind
+
+`World.aftershock` drops new rubble piles mid-mission into open, reachable space (often corridors
+the team already mapped), never on a drone, a victim or the entry. Two things break:
+
+1. **The merge.** The static merge sums every drone's log-odds. Three drones that saw a corridor
+   free contribute $3 \times (-4)$; the drone that now sees rubble adds at most $+4$, so the sum
+   stays free forever. With `fusion="recent"` every layer also stores, per cell, when its owner
+   last observed it. Where the newest observation is confident ($|\ell| \ge 2$) and disagrees with
+   the sum, only layers that looked within 10 s of it count. Everywhere else the merge is the plain
+   sum, so a single noisy glimpse can't erase a wall. Observation times travel as one byte of age
+   per cell (2 s steps) plus one time per block, so the CRDT properties are unchanged: each owner
+   still writes only its own layer and the newest block version still wins.
+2. **The plan.** A path planned through a corridor that is now blocked stays in use until the next
+   replan tick. With `replan_on_block` each drone checks the rest of its path against the map every
+   0.25 s and replans at once when a known obstacle appears on it.
+
+The metric that separates the merges is not "stale cells" in general (a drone can't know about
+rubble nobody flew past again) but rubble that some drone's lidar has seen since it fell and that
+the merged map still calls free: evidence the team had and ignored.
+
+## 12. Testing approach
 
 - Unit tests for each sensor, the mapper, the planner, the dynamics and the battery rule.
 - Property tests for map sharing (above).

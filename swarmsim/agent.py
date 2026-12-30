@@ -51,6 +51,7 @@ class DroneConfig:
     tracks: TrackConfig = field(default_factory=TrackConfig)
     relay: RelayConfig = field(default_factory=RelayConfig)
     prior_beta: float = 0.0       # weight of the learned victim prior in frontier gain (0 = off, 1 = proportional)
+    prior_source: str = "learned" # learned | oracle (true victim spots: an upper bound on what any prior could give)
     prior_period: float = 6.0     # recompute the prior map this often (s); it changes slowly
     fusion: str = "sum"           # sum: static world | recent: newest observations win (aftershocks)
     fusion_window: float = 10.0
@@ -116,6 +117,8 @@ class Drone:
         self.scan_pts = np.zeros((0, 2))
         self.found = {}               # victim index -> (t, reported xy)
         self.collisions = 0
+        self.crash_events = 0
+        self._in_contact = False
         self.collision_log = []       # (t, xy) for debugging
         self.t = 0.0
         self.distance = 0.0
@@ -124,6 +127,7 @@ class Drone:
         self.n_plans = 0
         self._prior_cache = None   # (valid_until, weights)
         self.n_path_blocked = 0
+        self._world = None
         self._next_block_check = 0.0
         self.hold_until = 0.0         # don't replan before this (hovering while goals are on timeout)
         self.est = self.home.copy()   # where the drone *thinks* it is (take-off pad is surveyed)
@@ -157,6 +161,7 @@ class Drone:
         if t + 1e-9 < self.next_sense:
             return
         self.next_sense = t + self.cfg.sense_period
+        self._world = world        # only the oracle-prior ablation reads it
         ang, rng_, hit = lidar_scan(world, self.true_pos, self.cfg.lidar, self.rng)
         if self.cfg.loc.drift and self.cfg.loc.scan_match:
             rel = rng_[hit, None] * np.stack([np.cos(ang[hit]), np.sin(ang[hit])], 1)
@@ -338,6 +343,8 @@ class Drone:
             self.goal_xy = None
             self._plan_home(t)
             return
+        if self.mode in ("return", "report") and self._blocked_now(t):
+            self.next_plan = t                         # the way home just got blocked: replan it
         if self.mode == "return":
             if self.follower.done(self.pos) or np.linalg.norm(self.pos - self.home) < self.cfg.land_radius:
                 self.follower.clear()
@@ -356,11 +363,8 @@ class Drone:
         state = self.team.fused().state()
         # the map changed under our path (new rubble from an aftershock, or a wall we hadn't
         # resolved yet): replan now instead of waiting for the next replan tick
-        if self.cfg.replan_on_block and self.follower.path is not None and t >= self._next_block_check:
-            self._next_block_check = t + 0.25
-            if self._path_blocked(state):
-                self.next_plan = t
-                self.n_path_blocked += 1
+        if self._blocked_now(t, state):
+            self.next_plan = t
         # progress / stuck check
         if self.goal_xy is not None:
             d = np.linalg.norm(self.goal_xy - self.pos)
@@ -425,6 +429,16 @@ class Drone:
         self.goal_xy = new_goal
         self.follower.set_path(plan.path_xy)
 
+    def _blocked_now(self, t, state=None):
+        """Rate-limited check (4 Hz) whether known obstacles now sit on the rest of our path."""
+        if not (self.cfg.replan_on_block and self.follower.path is not None and t >= self._next_block_check):
+            return False
+        self._next_block_check = t + 0.25
+        if self._path_blocked(self.team.fused().state() if state is None else state):
+            self.n_path_blocked += 1
+            return True
+        return False
+
     def _path_blocked(self, state):
         """Does the rest of our path run within the hard clearance of a known obstacle?"""
         P = self.follower.path
@@ -454,10 +468,22 @@ class Drone:
     def _prior_weights(self, state):
         """Learned victim prior turned into gain weights around 1: likely cells count more."""
         global _PRIOR
-        if _PRIOR is None:
-            from .prior import VictimPrior
-            _PRIOR = VictimPrior.load(self.res)
-        p = _PRIOR(state)
+        if self.cfg.prior_source == "oracle" and self._world is None:
+            return None
+        if self.cfg.prior_source == "oracle":
+            from .prior import victim_labels
+            p = victim_labels(state.shape, self.res, self._world.victims, 1.5).astype(np.float32) + 0.02
+        else:
+            if _PRIOR is None:
+                from .prior import VictimPrior
+                _PRIOR = VictimPrior.load(self.res)
+            p = _PRIOR(state)
+        # a likely spot stops being interesting once someone has a victim there: otherwise drones
+        # keep circling a found person, chasing unknown cells inside the rubble next to them
+        known = [rec[1] for rec in self.found.values()] + [tr["xy"] for tr in self.tracks.confirmed()]
+        if known:
+            from .prior import victim_labels
+            p = np.where(victim_labels(state.shape, self.res, np.array(known), 2.0), p.min(), p)
         m = p[self.geofence].mean() if self.geofence is not None else p.mean()
         return np.clip(1 + self.cfg.prior_beta * (p / max(m, 1e-6) - 1), 0.05, None).astype(np.float32)
 
@@ -524,7 +550,9 @@ class Drone:
         else:
             self.est = self.state.pos.copy()
         self._carve()
-        self.collisions += int(hit)
+        self.collisions += int(hit)          # sim steps in contact (pressing on a wall counts every step)
+        self.crash_events += int(hit and not self._in_contact)   # separate impacts
+        self._in_contact = bool(hit)
         if hit:
             self.collision_log.append((round(self.t, 2), old.round(2).tolist()))
         self.distance += float(np.linalg.norm(self.true_pos - old))

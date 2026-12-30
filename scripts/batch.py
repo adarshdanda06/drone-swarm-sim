@@ -40,6 +40,7 @@ ap.add_argument("--aftershock", default="", help="comma-separated times (s) of a
 ap.add_argument("--piles", type=int, default=6, help="rubble piles per aftershock")
 ap.add_argument("--static-map", action="store_true", help="with --aftershock: keep the static-world map merge")
 ap.add_argument("--no-replan-block", action="store_true", help="with --aftershock: don't replan when the path gets blocked")
+ap.add_argument("--oracle-prior", action="store_true", help="with --prior: use the true victim spots (upper bound)")
 ap.add_argument("--prior", type=float, default=0.0, help="weight of the learned victim prior (0 = off)")
 ap.add_argument("--skip-bad", action="store_true", help="skip seeds whose building can't be generated")
 ap.add_argument("--name", default=None)
@@ -71,6 +72,7 @@ def one(seed):
                                            safe_return=not a.no_safe_return,
                                            swap_time=None if a.no_swap else 45.0))
     dc.prior_beta = a.prior
+    dc.prior_source = "oracle" if a.oracle_prior else "learned"
     if a.aftershock:
         dc.fusion = "sum" if a.static_map else "recent"
         dc.replan_on_block = not a.no_replan_block
@@ -104,7 +106,7 @@ if __name__ == "__main__":
            f"{f'-wall{a.wall_db:g}' if a.wall_db is not None else ''}"
            f"{(f'-batt{a.battery:g}' + ('-nosafe' if a.no_safe_return else '') + ('-noswap' if a.no_swap else '')) if a.battery else ''}"
            f"{f'-hits{a.min_hits}' if a.min_hits is not None else ''}{f'-th{a.score_th:g}' if a.score_th is not None else ''}"
-           f"{f'-relays{a.relays}' if a.relays else ''}{f'-prior{a.prior:g}' if a.prior else ''}"
+           f"{f'-relays{a.relays}' if a.relays else ''}{f'-prior{a.prior:g}' if a.prior else ''}{'-oracle' if a.oracle_prior else ''}"
            f"{('-shock' + a.aftershock.replace(',', '_') + f'p{a.piles}' + ('-static' if a.static_map else '') + ('-noblock' if a.no_replan_block else '')) if a.aftershock else ''}"
            f"{('-drift' + ('-nomatch' if a.no_match else '') + (f'-bias{a.bias:g}' if a.bias is not None else '')) if a.drift else ''}")
     run_id, path = new_run(a.name or tag, cfg)
@@ -119,12 +121,12 @@ if __name__ == "__main__":
                 "sem": round(st.stdev(v) / len(v) ** 0.5, 3) if len(v) > 1 else None}
     summ = {k: agg(k) for k in ["final_coverage", "final_searched", "final_base_coverage", "victims_found",
                                  "victims_at_base", "t_cov50", "t_cov90", "t_base90", "t_vic50", "t_vic75", "t_all_victims",
-                                 "t_all_at_base", "collisions", "drone_conflict_steps", "distance_m",
+                                 "t_all_at_base", "collisions", "crash_events", "drone_conflict_steps", "distance_m",
                                  "radio_kB", "report_trips", "mean_links", "victim_delivery_delay",
                                  "battery_returns", "relaunches", "battery_deaths",
                                  "reports_recall", "reports_precision", "base_reports_recall",
                                  "base_reports_precision", "base_false_reports",
-                                 "pose_err_mean", "pose_err_max", "stale_free_final", "stale_free_peak", "path_blocked_replans", "map_false_occ", "victim_loc_err",
+                                 "pose_err_mean", "pose_err_max", "stale_free_final", "stale_free_peak", "stale_seen_final", "rubble_seen_final", "path_blocked_replans", "map_false_occ", "victim_loc_err",
                                  "sim_time", "wall_time_s"]}
     summ["config"] = a.name or tag
     summ["victim_recall"] = round(sum(r["victims_found"] for r in rows) / sum(r["victims_total"] for r in rows), 3)

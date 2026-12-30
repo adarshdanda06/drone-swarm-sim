@@ -189,6 +189,64 @@ def main():
             lines.append(f"| {n} drones | {conflicts(R, f'alloc-d{n}-nocoord')} | {conflicts(R, f'alloc-d{n}-claims')} | "
                          f"{conflicts(R, f'alloc-d{n}-auction')} |")
         lines.append("")
+    # learned victim prior (paired over the same held-out buildings)
+    pr = [(n, R.get(f"prior-d{n}-b0"), R.get(f"prior-d{n}-b3"), R.get(f"prior-d{n}-b3-oracle")) for n in (2, 4)]
+    if any(b and c for _, b, c, _ in pr):
+        lines += ["## Learned victim prior (24 held-out buildings, perfect radio): mean +- paired standard error", "",
+                  "Seconds until half / three quarters / all of the victims are found. Differences are paired by building.", "",
+                  "| Drones | Prior | Half found | 75% found | All found | 90% coverage |", "|---|---|---|---|---|---|"]
+        for n, base, lp, orc in pr:
+            if not (base and lp):
+                continue
+            for lab, run in (("none", base), ("learned (weight 3)", lp), ("perfect knowledge (upper bound)", orc)):
+                if not run:
+                    continue
+                cells = []
+                for k in ("t_vic50", "t_vic75", "t_all_victims", "t_cov90"):
+                    bx = {r["seed"]: r[k] for r in base["rows"] if r.get(k) is not None}
+                    rx = {r["seed"]: r[k] for r in run["rows"] if r.get(k) is not None}
+                    common = sorted(set(bx) & set(rx))
+                    if not common:
+                        cells.append("n/a")
+                        continue
+                    m = np.mean([rx[c] for c in common])
+                    if run is base:
+                        cells.append(f"{m:.0f} s")
+                    else:
+                        d = np.array([rx[c] - bx[c] for c in common])
+                        se = d.std(ddof=1) / np.sqrt(len(d)) if len(d) > 1 else 0
+                        cells.append(f"{m:.0f} s ({d.mean():+.0f} +- {se:.0f})")
+                lines.append(f"| {n} | {lab} | " + " | ".join(cells) + " |")
+        ev = os.path.join(DOCS, "prior_eval.json")
+        if os.path.exists(ev):
+            e = json.load(open(ev))
+            lines += ["", f"Ranking unswept cells near the mapped area on held-out buildings (ROC AUC): learned net "
+                          f"{e['mlp']:.2f}, 'near clutter' feature alone {e['baseline_near_clutter']:.2f}, "
+                          f"'near obstacles' {e['baseline_near_obstacles']:.2f}, random 0.50."]
+        lines.append("")
+    # aftershocks
+    sh = [("No aftershock", "shock-d4-none"), ("Static map merge, replan on timer", "shock-d4-static-noblock"),
+          ("Static merge + replan when the path is blocked", "shock-d4-static-block"),
+          ("Time-aware merge, replan on timer", "shock-d4-recent-noblock"),
+          ("Time-aware merge + replan when blocked", "shock-d4-recent-block")]
+    if any(k in R for _, k in sh[1:]):
+        lines += ["## Aftershocks (4 drones, perfect radio, 8 rubble piles fall at 90 s and 180 s, 24 buildings)", "",
+                  "'Seen but still free' counts surface cells of new rubble that some drone's lidar has seen since "
+                  "they fell, yet the merged team map still calls free at the end (the team had the evidence and "
+                  "ignored it). 'Never re-seen' are the rest: no one flew back past them.", "",
+                  "| Setup | Coverage | Victims found | Impacts (steps in contact) | Seen but still free | Never re-seen, shown free | All drones home | Radio |",
+                  "|---|---|---|---|---|---|---|---|"]
+        for lab, k in sh:
+            if k not in R:
+                continue
+            S = R[k]["summary"]
+            g = lambda f: S[f]["mean"] if S.get(f) and S[f]["mean"] is not None else 0
+            seen = g('stale_seen_final')
+            tot = g('rubble_seen_final')
+            lines.append(f"| {lab} | {100 * g('final_coverage'):.1f}% | {100 * S['victim_recall']:.1f}% | "
+                         f"{g('crash_events'):.2f} ({g('collisions'):.1f}) | {seen:.1f} of {tot:.1f} cells ({100 * seen / max(tot, 1e-9):.0f}%) | "
+                         f"{g('stale_free_final') - seen:.0f} | {100 * S['landed_rate']:.0f}% | {g('radio_kB') / 1024:.0f} MB |")
+        lines.append("")
     open(os.path.join(DOCS, "results.md"), "w").write("\n".join(lines))
 
     # plots

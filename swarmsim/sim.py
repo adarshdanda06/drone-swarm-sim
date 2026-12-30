@@ -68,6 +68,13 @@ def _report_metrics(drones, base, world):
             "base_false_reports": tb["fp"]}
 
 
+def _seen_stale(drones, new_solid, shock_t, team):
+    obs = np.zeros(new_solid.shape, bool)
+    for d in drones:
+        obs |= d.team.seen[d.id] >= shock_t
+    return {"stale_seen": int((new_solid & obs & team.free()).sum()), "rubble_seen": int((new_solid & obs).sum())}
+
+
 def _nth_time(found, n_total, frac):
     """Time by which `frac` of all victims had been found (None if never)."""
     k = int(np.ceil(frac * n_total))
@@ -94,6 +101,7 @@ def run_episode(world_cfg: WorldConfig, sim_cfg: SimConfig, drone_cfg: DroneConf
     shock_rng = np.random.default_rng([sim_cfg.seed, 555])
     new_solid = np.zeros(world.shape, bool)       # surface cells of aftershock rubble (what lidar can see)
     shock_log = []
+    shock_t = np.full(world.shape, np.inf, np.float32)   # when each such cell became solid
     radio = Radio(sim_cfg.comms, np.random.default_rng([sim_cfg.seed, 999]))
     fail_at = dict(sim_cfg.failures)
     target = world.target
@@ -115,7 +123,9 @@ def run_episode(world_cfg: WorldConfig, sim_cfg: SimConfig, drone_cfg: DroneConf
             # count only the outer surface: lidar can never see inside a pile, and nothing
             # can fly there, so a "free" interior on the map is harmless
             from scipy import ndimage as _nd
-            new_solid |= fresh & _nd.binary_dilation(~world.occ) & _nd.binary_dilation(world.reachable, iterations=3)
+            surf = fresh & _nd.binary_dilation(~world.occ) & _nd.binary_dilation(world.reachable, iterations=3)
+            new_solid |= surf
+            shock_t[surf] = t
             shock_log.append({"t": round(t, 2), "cells": int(fresh.sum())})
         for d in drones:
             d.sense(t, world)
@@ -153,6 +163,10 @@ def run_episode(world_cfg: WorldConfig, sim_cfg: SimConfig, drone_cfg: DroneConf
                                "collisions": sum(d.collisions for d in drones),
                                # aftershock rubble the team map still calls free (stale map)
                                "stale_free": int((new_solid & team.free()).sum()) if new_solid.any() else 0,
+                               # ...of which some drone's lidar has seen since it fell: the team had
+                               # the evidence and the merged map still ignores it
+                               **(_seen_stale(drones, new_solid, shock_t, team) if new_solid.any() else
+                                  {"stale_seen": 0, "rubble_seen": 0}),
                                "distance": round(sum(d.distance for d in drones), 2),
                                "bytes": radio.bytes, "links": radio.link_log[-1] if radio.link_log else 0,
                                "modes": [d.mode for d in drones]})
@@ -208,6 +222,7 @@ def run_episode(world_cfg: WorldConfig, sim_cfg: SimConfig, drone_cfg: DroneConf
         "t_all_victims": round(max(found_any.values()), 2) if len(found_any) == nv else None,
         "t_all_at_base": round(max(base.found_at_base.values()), 2) if len(base.found_at_base) == nv else None,
         "collisions": sum(d.collisions for d in drones),
+        "crash_events": sum(d.crash_events for d in drones),
         "drone_conflict_steps": conflicts,
         "distance_m": round(sum(d.distance for d in drones), 2),
         "all_landed": all(d.mode in ("landed", "dead") for d in drones),
@@ -230,6 +245,8 @@ def run_episode(world_cfg: WorldConfig, sim_cfg: SimConfig, drone_cfg: DroneConf
         "aftershocks": shock_log,
         "stale_free_final": series[-1].get("stale_free", 0),
         "stale_free_peak": max(r.get("stale_free", 0) for r in series),
+        "stale_seen_final": series[-1].get("stale_seen", 0),
+        "rubble_seen_final": series[-1].get("rubble_seen", 0),
         "victim_delivery_delay": round(float(np.mean([base.found_at_base[v] - found_any[v]
                                                        for v in base.found_at_base])), 1) if base.found_at_base else None,
         "n_plans": sum(d.n_plans for d in drones),
