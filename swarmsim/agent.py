@@ -12,7 +12,7 @@ import numpy as np
 from .control import ControlConfig, PathFollower
 from .localization import LocalizationConfig, Odometry, scan_match
 from .dynamics import QuadConfig, QuadState, step_quad
-from .mapping import FREE, UNKNOWN, OccupancyMap
+from .mapping import FREE, OCC, UNKNOWN, OccupancyMap
 from .planning import PlannerConfig, plan_exploration, plan_to
 from .sensors import LidarConfig, ThermalConfig, lidar_scan, thermal_blobs, thermal_detect
 from .tracks import TrackConfig, TrackSet
@@ -50,6 +50,11 @@ class DroneConfig:
     battery: BatteryConfig = field(default_factory=BatteryConfig)
     tracks: TrackConfig = field(default_factory=TrackConfig)
     relay: RelayConfig = field(default_factory=RelayConfig)
+    prior_beta: float = 0.0       # weight of the learned victim prior in frontier gain (0 = off, 1 = proportional)
+    prior_period: float = 6.0     # recompute the prior map this often (s); it changes slowly
+    fusion: str = "sum"           # sum: static world | recent: newest observations win (aftershocks)
+    fusion_window: float = 10.0
+    replan_on_block: bool = False # replan at once when known obstacles appear on the current path
     sync_tol: float = 0.5         # publish a map block only when a cell moved this much (None: every touch)
     sense_period: float = 0.1     # 10 Hz lidar + thermal
     search_aware: bool = True     # frontiers = not yet swept by the thermal camera (vs. lidar only)
@@ -67,6 +72,9 @@ class DroneConfig:
     report_policy: str = "none"   # none | return: fly back toward the base to deliver victim reports
     report_delay: float = 20.0    # an unreported victim this old (s) with no base link triggers a trip
     base_link_fresh: float = 5.0  # heard from the base (directly or through a teammate) this recently
+
+_PRIOR = None     # loaded once per process
+
 
 class Drone:
     is_base = False
@@ -87,7 +95,7 @@ class Drone:
         self.map = OccupancyMap(shape, res)
         self.dead = np.zeros(shape, dtype=bool)  # visited frontiers we could not see past
         from .teammap import TeamMap
-        self.team = TeamMap(did, n_layers, self.map, tol=cfg.sync_tol)   # our layer + teammates' copies
+        self.team = TeamMap(did, n_layers, self.map, tol=cfg.sync_tol, fusion=cfg.fusion, window=cfg.fusion_window)   # our layer + teammates' copies
         self.searched = self.team.swept[did]          # our own thermal sweep (shared via team)
         self.peers = {}                               # id -> latest status heard over the radio
         self.base_link_t = -np.inf                    # last time we had a path to the base (any hops)
@@ -114,6 +122,9 @@ class Drone:
         self.trail = [self.home.copy()]
         self.recent = []              # [(t, xy)] for the wander check
         self.n_plans = 0
+        self._prior_cache = None   # (valid_until, weights)
+        self.n_path_blocked = 0
+        self._next_block_check = 0.0
         self.hold_until = 0.0         # don't replan before this (hovering while goals are on timeout)
         self.est = self.home.copy()   # where the drone *thinks* it is (take-off pad is surveyed)
         self.odom = Odometry(cfg.loc, np.random.default_rng([did, 77]))
@@ -152,6 +163,7 @@ class Drone:
             fix, _ = scan_match(self.team.fused().lo, self.res, self.est, rel, self.cfg.loc)
             self.est = self.est + self.cfg.loc.gain * fix
         changed = self.map.integrate_scan(self.pos, ang, rng_, hit)
+        self.team.touch(changed, t)
         swept = self.map.ray_cells(self.pos, ang, rng_, self.cfg.thermal.max_range)
         self.searched.reshape(-1)[swept] = True
         self.team.mark_own(np.concatenate([changed, swept]))
@@ -342,6 +354,13 @@ class Drone:
                 self._plan_home(t)
             return
         state = self.team.fused().state()
+        # the map changed under our path (new rubble from an aftershock, or a wall we hadn't
+        # resolved yet): replan now instead of waiting for the next replan tick
+        if self.cfg.replan_on_block and self.follower.path is not None and t >= self._next_block_check:
+            self._next_block_check = t + 0.25
+            if self._path_blocked(state):
+                self.next_plan = t
+                self.n_path_blocked += 1
         # progress / stuck check
         if self.goal_xy is not None:
             d = np.linalg.norm(self.goal_xy - self.pos)
@@ -372,13 +391,18 @@ class Drone:
         if not need:
             return
         self.blacklist = [(b, e) for b, e in self.blacklist if e > t]
+        prior = None
+        if self.cfg.prior_beta > 0:
+            if self._prior_cache is None or t >= self._prior_cache[0]:
+                self._prior_cache = (t + self.cfg.prior_period, self._prior_weights(state))
+            prior = self._prior_cache[1]
         plan = plan_exploration(state, self.res, self.pos, self.cfg.planner, claims=claims,
                                 blacklist=[b for b, _ in self.blacklist],
                                 prefer=self.goal_xy if self._goal_still_useful(state) else None,
                                 prefer_bonus=self.cfg.keep_goal_bonus, geofence=self.geofence,
                                 ignore=self.dead,
                                 searched=self.team.swept_any() if self.cfg.search_aware else None,
-                                visited=self.visited, teammates=teammates)
+                                visited=self.visited, teammates=teammates, prior=prior)
         self.n_plans += 1
         self.next_plan = t + self.cfg.replan_period
         if isinstance(plan, str):        # "no_start": hover, the next scans will usually fix it
@@ -400,6 +424,42 @@ class Drone:
             self.best_dist, self.last_progress_t = np.inf, t
         self.goal_xy = new_goal
         self.follower.set_path(plan.path_xy)
+
+    def _path_blocked(self, state):
+        """Does the rest of our path run within the hard clearance of a known obstacle?"""
+        P = self.follower.path
+        k = int(np.argmin(np.linalg.norm(P - self.pos, axis=1)))
+        P = P[k:]
+        if len(P) < 2:
+            return False
+        seg = np.linalg.norm(np.diff(P, axis=0), axis=1)
+        n = max(2, int(seg.sum() / (self.res * 0.5)))
+        s_ = np.linspace(0, seg.sum(), n)
+        cum = np.r_[0, np.cumsum(seg)]
+        pts = np.stack([np.interp(s_, cum, P[:, 0]), np.interp(s_, cum, P[:, 1])], 1)
+        rc = np.clip((pts[:, ::-1] / self.res).astype(int), 0, np.array(state.shape) - 1)
+        occ = state == OCC
+        # skip the first few samples: the drone itself may legitimately be close to a wall
+        rc = rc[3:]
+        r = int(np.ceil(self.cfg.planner.escape_radius / self.res))
+        H, W = occ.shape
+        for dr in range(-r + 1, r):
+            for dc in range(-r + 1, r):
+                rr = np.clip(rc[:, 0] + dr, 0, H - 1)
+                cc = np.clip(rc[:, 1] + dc, 0, W - 1)
+                if occ[rr, cc].any():
+                    return True
+        return False
+
+    def _prior_weights(self, state):
+        """Learned victim prior turned into gain weights around 1: likely cells count more."""
+        global _PRIOR
+        if _PRIOR is None:
+            from .prior import VictimPrior
+            _PRIOR = VictimPrior.load(self.res)
+        p = _PRIOR(state)
+        m = p[self.geofence].mean() if self.geofence is not None else p.mean()
+        return np.clip(1 + self.cfg.prior_beta * (p / max(m, 1e-6) - 1), 0.05, None).astype(np.float32)
 
     def _plan_home(self, t):
         self.next_plan = t + self.cfg.replan_period

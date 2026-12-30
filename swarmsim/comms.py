@@ -102,11 +102,11 @@ class BaseStation:
     is_base = True
     alive = True
 
-    def __init__(self, idx, n_layers, pos, shape, res):
+    def __init__(self, idx, n_layers, pos, shape, res, fusion="sum", window=10.0):
         from .teammap import TeamMap
         self.id = idx
         self.pos = np.asarray(pos, float)
-        self.team = TeamMap(idx, n_layers, None, shape=shape, res=res)
+        self.team = TeamMap(idx, n_layers, None, shape=shape, res=res, fusion=fusion, window=window)
         self.found = {}           # victim -> (t first seen by a drone, xy)
         self.found_at_base = {}   # victim -> t the base learned about it
         self.peers = {}

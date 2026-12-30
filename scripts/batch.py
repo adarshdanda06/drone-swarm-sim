@@ -1,5 +1,5 @@
 """Run many seeds in parallel and summarize.  python scripts/batch.py --seeds 0-7 --drones 1 [--lidar-only]"""
-import argparse, dataclasses, json, os, statistics as st
+import argparse, dataclasses, json, os, statistics as st, sys
 from multiprocessing import Pool
 
 from common import new_run, save_json, index_add
@@ -36,10 +36,27 @@ ap.add_argument("--height", type=float, default=30.0)
 ap.add_argument("--victims", type=int, default=8)
 ap.add_argument("--min-reach", type=float, default=0.35, help="reject worlds with less reachable floor")
 ap.add_argument("--sync-tol", default="0.5", help="publish a map block only when a cell moved this much; 'none' = every touch")
+ap.add_argument("--aftershock", default="", help="comma-separated times (s) of aftershocks, e.g. 90,180")
+ap.add_argument("--piles", type=int, default=6, help="rubble piles per aftershock")
+ap.add_argument("--static-map", action="store_true", help="with --aftershock: keep the static-world map merge")
+ap.add_argument("--no-replan-block", action="store_true", help="with --aftershock: don't replan when the path gets blocked")
+ap.add_argument("--prior", type=float, default=0.0, help="weight of the learned victim prior (0 = off)")
+ap.add_argument("--skip-bad", action="store_true", help="skip seeds whose building can't be generated")
 ap.add_argument("--name", default=None)
 a = ap.parse_args()
 lo, hi = map(int, a.seeds.split("-"))
 seeds = list(range(lo, hi + 1))
+if a.skip_bad:
+    from swarmsim.world import WorldConfig as _WC, generate_world as _gen
+    def _ok(sd):
+        try:
+            _gen(_WC(seed=sd, collapse=a.collapse, width=a.width, height=a.height,
+                     n_victims=a.victims, min_reachable=a.min_reach))
+            return True
+        except RuntimeError:
+            print(f"seed {sd}: no connected world, skipped", file=sys.stderr)
+            return False
+    seeds = [sd for sd in seeds if _ok(sd)]
 
 
 def one(seed):
@@ -53,6 +70,10 @@ def one(seed):
                      battery=BatteryConfig(enabled=a.battery is not None, endurance=a.battery or 300.0,
                                            safe_return=not a.no_safe_return,
                                            swap_time=None if a.no_swap else 45.0))
+    dc.prior_beta = a.prior
+    if a.aftershock:
+        dc.fusion = "sum" if a.static_map else "recent"
+        dc.replan_on_block = not a.no_replan_block
     dc.sync_tol = None if a.sync_tol == "none" else float(a.sync_tol)
     if a.min_hits is not None:
         dc.tracks.min_hits = a.min_hits
@@ -67,9 +88,12 @@ def one(seed):
     r = run_episode(WorldConfig(seed=seed, collapse=a.collapse, width=a.width, height=a.height,
                                 n_victims=a.victims, min_reachable=a.min_reach),
                     SimConfig(n_drones=a.drones, t_max=a.t_max, seed=seed, comms=cc, failures=fails,
-                              n_relays=a.relays), dc)
+                              n_relays=a.relays,
+                              aftershocks=tuple(float(x) for x in a.aftershock.split(",") if x),
+                              aftershock_piles=a.piles), dc)
     ser = r["series"][::5]                    # every 5 s, for mean curves
-    curves = {k: [row[k] for row in ser] for k in ("t", "coverage", "base_coverage", "victims", "victims_at_base")}
+    curves = {k: [row[k] for row in ser] for k in ("t", "coverage", "base_coverage", "victims", "victims_at_base", "stale_free")
+              if k in ser[0]}
     return {"seed": seed, **r["metrics"], "curves": curves}
 
 
@@ -80,7 +104,8 @@ if __name__ == "__main__":
            f"{f'-wall{a.wall_db:g}' if a.wall_db is not None else ''}"
            f"{(f'-batt{a.battery:g}' + ('-nosafe' if a.no_safe_return else '') + ('-noswap' if a.no_swap else '')) if a.battery else ''}"
            f"{f'-hits{a.min_hits}' if a.min_hits is not None else ''}{f'-th{a.score_th:g}' if a.score_th is not None else ''}"
-           f"{f'-relays{a.relays}' if a.relays else ''}"
+           f"{f'-relays{a.relays}' if a.relays else ''}{f'-prior{a.prior:g}' if a.prior else ''}"
+           f"{('-shock' + a.aftershock.replace(',', '_') + f'p{a.piles}' + ('-static' if a.static_map else '') + ('-noblock' if a.no_replan_block else '')) if a.aftershock else ''}"
            f"{('-drift' + ('-nomatch' if a.no_match else '') + (f'-bias{a.bias:g}' if a.bias is not None else '')) if a.drift else ''}")
     run_id, path = new_run(a.name or tag, cfg)
     with Pool(min(4, len(seeds))) as p:
@@ -93,13 +118,13 @@ if __name__ == "__main__":
         return {"mean": round(st.mean(v), 3) if v else None, "n": len(v),
                 "sem": round(st.stdev(v) / len(v) ** 0.5, 3) if len(v) > 1 else None}
     summ = {k: agg(k) for k in ["final_coverage", "final_searched", "final_base_coverage", "victims_found",
-                                 "victims_at_base", "t_cov50", "t_cov90", "t_base90", "t_all_victims",
+                                 "victims_at_base", "t_cov50", "t_cov90", "t_base90", "t_vic50", "t_vic75", "t_all_victims",
                                  "t_all_at_base", "collisions", "drone_conflict_steps", "distance_m",
                                  "radio_kB", "report_trips", "mean_links", "victim_delivery_delay",
                                  "battery_returns", "relaunches", "battery_deaths",
                                  "reports_recall", "reports_precision", "base_reports_recall",
                                  "base_reports_precision", "base_false_reports",
-                                 "pose_err_mean", "pose_err_max", "map_false_occ", "victim_loc_err",
+                                 "pose_err_mean", "pose_err_max", "stale_free_final", "stale_free_peak", "path_blocked_replans", "map_false_occ", "victim_loc_err",
                                  "sim_time", "wall_time_s"]}
     summ["config"] = a.name or tag
     summ["victim_recall"] = round(sum(r["victims_found"] for r in rows) / sum(r["victims_total"] for r in rows), 3)

@@ -191,7 +191,7 @@ class Plan:
 
 def plan_exploration(state, res, pos_xy, cfg: PlannerConfig, claims=(), blacklist=(),
                      prefer=None, prefer_bonus=1.0, geofence=None, ignore=None, searched=None,
-                     visited=None, teammates=(), _relaxed=False):
+                     visited=None, teammates=(), prior=None, _relaxed=False):
     """Pick the best frontier for a drone at pos_xy. Returns a Plan, None when no reachable
     frontier is left, or "no_start" when the drone's own position can't be routed from.
 
@@ -204,6 +204,8 @@ def plan_exploration(state, res, pos_xy, cfg: PlannerConfig, claims=(), blacklis
                just for walls (lidar sees 6 m, the thermal camera only 4 m).
     teammates: [((x, y), goal or None), ...] teammates heard from recently. If given, goals are
                chosen by a greedy auction (see `_auction`) instead of independently.
+    prior:     optional float grid >= 0, how much each unknown cell is worth relative to an average
+               one (from the learned victim prior). Gain becomes a weighted area.
     """
     cm = build_costmap(state, res, cfg, geofence, visited)
     rc = (int(pos_xy[1] // res), int(pos_xy[0] // res))
@@ -220,7 +222,7 @@ def plan_exploration(state, res, pos_xy, cfg: PlannerConfig, claims=(), blacklis
     clusters = frontier_clusters(cm, cfg.min_frontier_cells, ignore, unknown)
     if not clusters:
         return None
-    gain = info_gain_map(cm, res, cfg.gain_radius, unknown)
+    gain = info_gain_map(cm, res, cfg.gain_radius, unknown if prior is None else unknown * prior)
     if teammates:
         best = _auction(cm, res, G, dist, clusters, gain, teammates, cfg, blacklist, prefer, prefer_bonus)
         if best is not None:
@@ -250,7 +252,7 @@ def plan_exploration(state, res, pos_xy, cfg: PlannerConfig, claims=(), blacklis
             # the hard minimum shrunk to just above the body radius so it can squeeze back out.
             loose = dataclasses.replace(cfg, tight_radius=cfg.escape_radius)
             return plan_exploration(state, res, pos_xy, loose, claims, blacklist, prefer,
-                                    prefer_bonus, geofence, ignore, searched, visited, teammates,
+                                    prefer_bonus, geofence, ignore, searched, visited, teammates, prior,
                                     _relaxed=True)
         return None
     u, g, d, size = best

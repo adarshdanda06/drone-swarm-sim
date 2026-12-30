@@ -1,0 +1,33 @@
+{
+  "mlp": 0.5872,
+  "baseline_near_obstacles": 0.5144,
+  "baseline_near_clutter": 0.5746,
+  "baseline_random": 0.5,
+  "n_train": 208029,
+  "n_test": 59501,
+  "train_seeds": "1000-1039",
+  "test_seeds": "2000-2011",
+  "label_radius_m": 1.5,
+  "hidden": 16,
+  "drones": 2,
+  "t_max": 120.0,
+  "feature_importance": {
+    "clutter@4.8m": 0.0405,
+    "free@4.8m": 0.0231,
+    "clutter@1.2m": 0.0214,
+    "occ@4.8m": 0.0209,
+    "unknown@1.2m": 0.0111,
+    "unknown@2.4m": 0.0106,
+    "clutter@0.6m": 0.0099,
+    "unknown@0.6m": 0.0075,
+    "free@2.4m": 0.0072,
+    "free@0.6m": 0.0058,
+    "occ@0.6m": 0.0054,
+    "clutter@2.4m": 0.0047,
+    "unknown@4.8m": 0.0037,
+    "dist_to_obstacle": 0.0006,
+    "occ@2.4m": -0.0033,
+    "free@1.2m": -0.0035,
+    "occ@1.2m": -0.012
+  }
+}

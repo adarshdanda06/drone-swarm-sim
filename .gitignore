@@ -14,3 +14,4 @@ venv/
 *.ckpt
 # scratch runs from tuning
 runs/dev-tuning/
+!swarmsim/models/*.npz

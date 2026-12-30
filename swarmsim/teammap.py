@@ -11,6 +11,14 @@ version number that only its owner increases. Syncing two drones is then:
 Because only the owner writes a layer, "newer version wins" can never lose information, and
 blocks can arrive late, twice, out of order, or relayed through a third drone (gossip) and the
 result is the same. That is what makes it safe under the radio dropouts of milestone 3.
+
+Changing buildings (aftershocks): summing every layer assumes the world stands still. If three
+drones saw a corridor free and a fourth then sees new rubble in it, the sum still says free. With
+fusion="recent", every layer also carries, per cell, the time its owner last observed it. Where
+the newest observation of a cell is confident (|log-odds| >= `confident`) and disagrees with the
+sum, the fused map keeps only layers that observed the cell within `window` seconds of it: old
+evidence is outvoted by time, not by count. Everywhere else it is the plain sum, so one noisy
+glimpse can't erase a wall. It costs about 1 byte per cell sent (age in 2 s steps).
 """
 import numpy as np
 
@@ -20,7 +28,8 @@ from .mapping import OccupancyMap
 class TeamMap:
     BLOCK = 10
 
-    def __init__(self, me, n, own: OccupancyMap, shape=None, res=None, tol=None):
+    def __init__(self, me, n, own: OccupancyMap, shape=None, res=None, tol=None,
+                 fusion="sum", window=10.0, confident=2.0):
         """tol: publish a block only when some cell moved more than `tol` in log-odds (or newly
         got swept) since the version teammates last got. None publishes on every touch."""
         H, W = own.shape if own is not None else shape
@@ -29,6 +38,8 @@ class TeamMap:
         self.shape = (H, W)
         self.lo = np.zeros((n, H, W), dtype=np.float32)
         self.swept = np.zeros((n, H, W), dtype=bool)
+        self.fusion, self.window, self.confident = fusion, window, confident
+        self.seen = np.full((n, H, W), -1.0, dtype=np.float32)   # last time each owner observed a cell
         # alias our own layer to the drone's live map so local updates are instantly visible
         if own is not None:
             self.lo[me] = own.lo
@@ -42,6 +53,11 @@ class TeamMap:
         # the snapshot of our own layer that teammates are given (only changes when we publish)
         self.pub = self.lo[me].copy()
         self.pub_swept = self.swept[me].copy()
+        self.pub_seen = self.seen[me].copy()
+
+    def touch(self, flat_idx, t):
+        """Our lidar observed these cells at time t (call before mark_own)."""
+        self.seen[self.me].reshape(-1)[flat_idx] = t
 
     # --- local updates ---------------------------------------------------
     def mark_own(self, flat_idx):
@@ -64,12 +80,25 @@ class TeamMap:
             self.version[me, bi, bj] = self.clock
             self.pub[sl] = self.lo[me][sl]
             self.pub_swept[sl] = self.swept[me][sl]
+            self.pub_seen[sl] = self.seen[me][sl]
 
     # --- views ----------------------------------------------------------------
     def fused(self) -> OccupancyMap:
         if self._fused is None:
             m = OccupancyMap(self.shape, self.res)
-            m.lo = np.clip(self.lo.sum(0), OccupancyMap.L_MIN, OccupancyMap.L_MAX)
+            lo = self.lo.sum(0)
+            if self.fusion == "recent":
+                # the layer that looked last, and how sure it is
+                k = self.seen.argmax(0)[None]
+                newest = np.take_along_axis(self.seen, k, 0)[0]
+                lo_new = np.take_along_axis(self.lo, k, 0)[0]
+                # only when that newest look is confident AND contradicts the total does time
+                # win over counting; otherwise this is the plain static-world sum
+                flip = (np.abs(lo_new) >= self.confident) & (np.sign(lo_new) != np.sign(lo)) & (newest >= 0)
+                if flip.any():
+                    recent = np.where(self.seen >= newest[None] - self.window, self.lo, 0.0).sum(0)
+                    lo = np.where(flip, recent, lo)
+            m.lo = np.clip(lo, OccupancyMap.L_MIN, OccupancyMap.L_MAX)
             self._fused = m
         return self._fused
 
@@ -86,19 +115,23 @@ class TeamMap:
         out = []
         for o, bi, bj in blocks:
             sl = (slice(bi * B, (bi + 1) * B), slice(bj * B, (bj + 1) * B))
-            lo, sw = (self.pub, self.pub_swept) if o == self.me else (self.lo[o], self.swept[o])
-            out.append((int(o), int(bi), int(bj), int(self.version[o, bi, bj]), lo[sl].copy(), sw[sl].copy()))
+            lo, sw, se = (self.pub, self.pub_swept, self.pub_seen) if o == self.me else \
+                (self.lo[o], self.swept[o], self.seen[o])
+            out.append((int(o), int(bi), int(bj), int(self.version[o, bi, bj]), lo[sl].copy(), sw[sl].copy(),
+                        self._quantize_seen(se[sl]) if self.fusion == "recent" else None))
         return out
 
     def apply(self, packet):
         B = self.BLOCK
         changed = False
-        for o, bi, bj, ver, lo, sw in packet:
+        for o, bi, bj, ver, lo, sw, *rest in packet:
             if o == self.me or ver <= self.version[o, bi, bj]:
                 continue
             sl = (slice(bi * B, (bi + 1) * B), slice(bj * B, (bj + 1) * B))
             self.lo[o][sl] = lo
             self.swept[o][sl] = sw
+            if rest and rest[0] is not None:
+                self.seen[o][sl] = rest[0]
             self.version[o, bi, bj] = ver
             changed = True
         if changed:
@@ -106,9 +139,23 @@ class TeamMap:
         return changed
 
     @staticmethod
+    def _quantize_seen(se):
+        """What the radio actually carries: one float time per block, and per cell one byte of
+        age in 2 s steps (255 = never seen). Ages past ~8 minutes saturate, which only makes very
+        old evidence look a little newer than it is."""
+        base = float(se.max())
+        never = se < 0
+        age = np.clip(np.round((base - se) / 2.0), 0, 254)
+        q = (base - 2.0 * age).astype(np.float32)
+        q[never] = -1.0
+        return q
+
+    @staticmethod
     def packet_bytes(packet):
-        # header 4 x int32, log-odds as int8 (enough precision), swept as bits
-        return sum(16 + lo.size + (sw.size + 7) // 8 for _, _, _, _, lo, sw in packet)
+        # header 4 x int32, log-odds as int8 (enough precision), swept as bits,
+        # observation times (if sent): a 4-byte block time plus one byte of age per cell
+        return sum(16 + p[4].size + (p[5].size + 7) // 8 + (4 + p[6].size if len(p) > 6 and p[6] is not None else 0)
+                   for p in packet)
 
 
 def sync_pair(a: TeamMap, b: TeamMap, a_thinks_b=None, b_thinks_a=None):

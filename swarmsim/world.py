@@ -53,6 +53,39 @@ class World:
     def res(self):
         return self.cfg.res
 
+    def aftershock(self, rng, avoid_xy=(), n_piles=6, pile_radius=(0.5, 1.0)):
+        """Drop new rubble piles mid-mission. Piles land in open, reachable space (often right in
+        corridors and doorways the drones already mapped) but never within 1.2 m of a drone, 0.8 m
+        of a victim, or near the entry. Reachability and the coverage target are recomputed.
+        Returns a bool grid of the cells that became solid."""
+        res = self.res
+        before = self.occ.copy()
+        H, W = self.occ.shape
+        yy, xx = np.mgrid[:H, :W]
+        ok = self.reachable & ~self.occ
+        for p, r in [(q, 1.2) for q in avoid_xy] + [(v, 0.8) for v in self.victims] + [(self.starts[0], 3.0)]:
+            ok &= np.hypot((xx + 0.5) * res - p[0], (yy + 0.5) * res - p[1]) > r + pile_radius[1]
+        cand = np.argwhere(ok)
+        if len(cand) == 0:
+            return np.zeros_like(self.occ)
+        for _ in range(n_piles):
+            c = cand[rng.integers(len(cand))]
+            k = _disk(rng.uniform(*pile_radius) / res)
+            _stamp(self.occ, tuple(c), k)
+            _stamp(self.rubble, tuple(c), k)
+        self.occ &= self.footprint
+        self.occ |= before
+        # what can still be reached from the entry, by a drone of the configured clearance
+        clear_cells = self.cfg.clearance / res
+        safe = ndimage.distance_transform_edt(~self.occ) > clear_cells
+        lab, _ = ndimage.label(safe, structure=np.ones((3, 3)))
+        sr = tuple((self.starts[0][::-1] / res).astype(int))
+        if lab[sr]:
+            self.reachable = (lab == lab[sr]) & self.reachable
+        near = ndimage.binary_dilation(self.reachable, structure=_disk(1.0 / res))
+        self.target = near & ~self.occ & self.target
+        return self.occ & ~before
+
     @property
     def shape(self):
         return self.occ.shape
