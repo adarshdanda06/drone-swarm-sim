@@ -139,3 +139,18 @@ Drone-to-drone close calls (sim steps with two drones under 0.45 m apart), same 
 | 2 drones | 143 | 63 | 71 |
 | 4 drones | 720 | 418 | 287 |
 | 6 drones | 1700 | 1208 | 880 |
+
+## Learned victim prior (24 held-out buildings, perfect radio): mean +- paired standard error
+
+Seconds until half / three quarters / all of the victims are found. Differences are paired by building.
+
+| Drones | Prior | Half found | 75% found | All found | 90% coverage |
+|---|---|---|---|---|---|
+| 2 | none | 86 s | 136 s | 220 s | 175 s |
+| 2 | learned (weight 3) | 91 s (+5 +- 10) | 137 s (+1 +- 12) | 208 s (-10 +- 16) | 166 s (-9 +- 9) |
+| 2 | perfect knowledge (upper bound) | 96 s (+10 +- 8) | 147 s (+12 +- 10) | 223 s (+5 +- 16) | 204 s (+29 +- 11) |
+| 4 | none | 68 s | 106 s | 155 s | 123 s |
+| 4 | learned (weight 3) | 69 s (+0 +- 4) | 103 s (-3 +- 6) | 150 s (-7 +- 10) | 122 s (-1 +- 6) |
+| 4 | perfect knowledge (upper bound) | 76 s (+8 +- 4) | 109 s (+3 +- 7) | 158 s (+1 +- 10) | 144 s (+21 +- 7) |
+
+Ranking unswept cells near the mapped area on held-out buildings (ROC AUC): learned net 0.59, 'near clutter' feature alone 0.57, 'near obstacles' 0.51, random 0.50.
