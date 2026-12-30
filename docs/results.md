@@ -153,4 +153,14 @@ Seconds until half / three quarters / all of the victims are found. Differences 
 | 4 | learned (weight 3) | 69 s (+0 +- 4) | 103 s (-3 +- 6) | 150 s (-7 +- 10) | 122 s (-1 +- 6) |
 | 4 | perfect knowledge (upper bound) | 76 s (+8 +- 4) | 109 s (+3 +- 7) | 158 s (+1 +- 10) | 144 s (+21 +- 7) |
 
+Big building (60 m x 45 m, 14 victims), 4 drones, only 150 s: not enough time to search it all.
+
+| Prior | Victims found (of 14) | Area searched |
+|---|---|---|
+| none | 9.54 | 79% |
+| learned (weight 1) | 9.31 (-0.23 +- 0.70) | 77% |
+| perfect knowledge (weight 1) | 10.00 (+0.46 +- 0.53) | 79% |
+
+13 buildings (the rest of seeds 3000-3015 can't be generated at this size).
+
 Ranking unswept cells near the mapped area on held-out buildings (ROC AUC): learned net 0.59, 'near clutter' feature alone 0.57, 'near obstacles' 0.51, random 0.50.

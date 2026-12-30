@@ -217,6 +217,25 @@ def main():
                         se = d.std(ddof=1) / np.sqrt(len(d)) if len(d) > 1 else 0
                         cells.append(f"{m:.0f} s ({d.mean():+.0f} +- {se:.0f})")
                 lines.append(f"| {n} | {lab} | " + " | ".join(cells) + " |")
+        tb = R.get("tight-d4-b0")
+        if tb:
+            lines += ["", "Big building (60 m x 45 m, 14 victims), 4 drones, only 150 s: not enough time to search it all.", "",
+                      "| Prior | Victims found (of 14) | Area searched |", "|---|---|---|"]
+            for lab, k in (("none", "tight-d4-b0"), ("learned (weight 1)", "tight-d4-b1"),
+                           ("perfect knowledge (weight 1)", "tight-d4-b1-oracle")):
+                if k not in R:
+                    continue
+                bx = {r["seed"]: r for r in tb["rows"]}
+                rx = {r["seed"]: r for r in R[k]["rows"]}
+                common = sorted(set(bx) & set(rx))
+                v = np.mean([rx[c]["victims_found"] for c in common])
+                a = np.mean([rx[c]["final_searched"] for c in common])
+                if k == "tight-d4-b0":
+                    lines.append(f"| {lab} | {v:.2f} | {100 * a:.0f}% |")
+                else:
+                    d = np.array([rx[c]["victims_found"] - bx[c]["victims_found"] for c in common])
+                    lines.append(f"| {lab} | {v:.2f} ({d.mean():+.2f} +- {d.std(ddof=1) / np.sqrt(len(d)):.2f}) | {100 * a:.0f}% |")
+            lines += ["", f"{len(common)} buildings (the rest of seeds 3000-3015 can't be generated at this size)."]
         ev = os.path.join(DOCS, "prior_eval.json")
         if os.path.exists(ev):
             e = json.load(open(ev))
